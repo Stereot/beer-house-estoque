@@ -17,6 +17,7 @@ const I = {
   raio:'<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>',
   floco:'<path d="M12 2v20M3.5 7l17 10M20.500 7l-17 10M9 4l3 3 3-3M9 20l3-3 3 3"/>',
   chama:'<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3-1-5 1-9z"/>',
+  maco:'<path d="M6 6h12v15H6zM6 10h12M9 3h6v3"/>',
   pacote:'<path d="M6 3h12l-1 4 1 14H6l1-14zM7 7h10"/>',
   caixa:'<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>',
   estrela:'<path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z"/>',
@@ -50,6 +51,7 @@ function ic(nome){ return '<svg class="ic-l" viewBox="0 0 24 24" aria-hidden="tr
 /* ---------- que embalagem desenhar ---------- */
 function tipo(p){
   const c = semAcento(p.cat), n = semAcento(p.nome);
+  if(/cigarr|tabac|fumo|charuto/.test(c+n)) return 'cigarro';
   if(/gelo/.test(c+n)) return 'gelo';
   if(/carv/.test(c+n)) return 'carvao';
   if(/vinho|espumante/.test(c+n)) return 'vinho';
@@ -63,7 +65,7 @@ function tipo(p){
   if(/cerv|chop/.test(c) || /lata/.test(n)) return 'lata';
   return 'caixa';
 }
-const ICONE = {gelo:'floco',carvao:'chama',vinho:'taca',destilado:'copo',pacote:'pacote',latafina:'raio',agua:'gota',lata:'lata',pet:'pet',longneck:'longneck',garrafa:'garrafa',caixa:'caixa'};
+const ICONE = {cigarro:'maco',gelo:'floco',carvao:'chama',vinho:'taca',destilado:'copo',pacote:'pacote',latafina:'raio',agua:'gota',lata:'lata',pet:'pet',longneck:'longneck',garrafa:'garrafa',caixa:'caixa'};
 const icCat = cat => ic(/refri/.test(semAcento(cat)) ? 'pet' : ICONE[tipo({cat, nome:''})]);
 
 /* cor da embalagem: pelo nome; se não conhece, uma cor fixa sorteada pelo próprio nome */
@@ -92,6 +94,7 @@ const D = {
   agua:(p,c) => '<rect x="34" y="5" width="12" height="7" rx="2" fill="'+c+'"/><path d="M36 12h8v6c2 5 12 7 12 17v52a7 7 0 01-7 7H31a7 7 0 01-7-7V35c0-10 10-12 12-17z" fill="#cfe6f5"/><rect x="24" y="44" width="32" height="22" fill="'+c+'"/>'+rotulo(p,59,28,'#fff')+brilho(28,32,3,56),
   gelo:p => saco('#d5eaf6','#2b86c5',p,'#fff','<g fill="#fff" stroke="#9cc9e4"><rect x="25" y="66" width="13" height="13" rx="2"/><rect x="41" y="70" width="13" height="13" rx="2"/><rect x="34" y="78" width="12" height="11" rx="2"/></g>'),
   carvao:p => saco('#d9c3a0','#3a332c',p,'#fff','<g fill="#3a332c"><path d="M25 80l6-9 9 2 2 10-9 5z"/><path d="M42 84l3-11 9-1 3 10-7 6z"/></g>'),
+  cigarro:(p,c) => '<rect x="22" y="20" width="36" height="62" rx="3" fill="#f4f1ea"/><rect x="22" y="20" width="36" height="18" fill="'+c+'"/><rect x="26" y="12" width="6" height="10" fill="#e9dcc0"/><rect x="33" y="10" width="6" height="12" fill="#e9dcc0"/><rect x="40" y="13" width="6" height="9" fill="#e9dcc0"/>'+rotulo(p,60,32,'#1c1917'),
   pacote:(p,c) => '<path d="M18 12l4 4 4-4 4 4 5-4 5 4 5-4 5 4 4-4 4 4 4-4v76l-4-4-4 4-4-4-5 4-5-4-5 4-5-4-4 4-4-4-4 4z" fill="'+c+'"/><rect x="18" y="38" width="44" height="24" fill="#fff"/>'+rotulo(p,54,40,c),
   caixa:(p,c) => '<path d="M12 30l28-14 28 14v42L40 88 12 72z" fill="#d9c3a0"/><path d="M12 30l28 14v44L12 72z" fill="#cbb087"/><path d="M12 30l28 14 28-14" fill="none" stroke="#a98d62" stroke-width="2"/><path d="M33 20l28 14v10l-8 4V38L26 24z" fill="'+c+'" opacity=".8"/>'
 };

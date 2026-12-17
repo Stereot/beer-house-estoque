@@ -176,6 +176,15 @@ input{-webkit-user-select:text;user-select:text}
 button:focus-visible,input:focus-visible{outline:4px solid var(--am);outline-offset:2px}
 @media (max-width:620px){.prod .arte{height:108px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sabcx{max-width:640px;text-align:left}.sabcx h2,.sabcx>p{text-align:center}
+#sabLista{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.sab{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.sab .ic{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#f5f1ea;display:grid;place-items:center;flex-shrink:0}.sab .ic .arte{height:56px;width:auto}
+.sab .nm{flex:1;min-width:0}.sab .nm b{display:block;font-size:18px}.sab .nm span{font-size:14px;color:var(--mut)}
+.sab button{height:56px;border-radius:12px;font-weight:900;font-size:16px;background:#f5f5f4;border:2px solid var(--line);padding:0 12px;white-space:nowrap}
+.sab button.f{background:var(--ams);border-color:#fde68a;color:var(--amd)}
+.sab .qts{background:var(--ink);color:#fff;font-weight:900;border-radius:999px;min-width:36px;height:36px;display:grid;place-items:center}
+.sab.esg{opacity:.45}.sab .esgt{font-weight:800;color:var(--red)}
 </style>
 </head>
 <body>
@@ -232,8 +241,9 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--am);outline-off
 
 <div class="modal" id="mDados"><div class="caixa"><h2>Quem vai retirar?</h2><p>Opcional. Ajuda o balcão a chamar você.</p>
   <input id="nomeCli" type="text" placeholder="Seu nome" aria-label="Seu nome" maxlength="30" autocomplete="off">
-  <div class="maior" id="avisoMaior">Seu pedido tem bebida alcoólica. A venda é proibida para menores de 18 anos. Leve um documento com foto ao balcão.</div>
+  <div class="maior" id="avisoMaior">Seu pedido tem itens proibidos para menores de 18 anos. Leve um documento com foto ao balcão.</div>
   <div class="bts"><button class="sec" id="dadosVoltar">Voltar</button><button class="grande" id="dadosOk">Continuar</button></div></div></div>
+<div class="modal" id="mSabores"><div class="caixa sabcx"><h2 id="sabTit"></h2><p>Escolha o sabor</p><div id="sabLista"></div><div class="bts"><button class="grande" id="sabOk">Pronto</button></div></div></div>
 <div class="modal" id="mInativo"><div class="caixa"><h2>Ainda está aí?</h2><p>Seu pedido será cancelado em <b id="contInativo">15</b> segundos.</p><div class="bts"><button class="grande" id="btnSim">Sim, continuar</button></div></div></div>
 <div class="modal" id="mCancelar"><div class="caixa"><h2>Cancelar pedido?</h2><p>Os itens do carrinho serão removidos.</p><div class="bts"><button class="sec" id="btnNaoCanc">Não</button><button class="grande esc" id="btnSimCanc">Sim, cancelar</button></div></div></div>
 <div class="modal" id="mAdmin"><div class="caixa"><h2>Opções do totem</h2><p id="admInfo"></p>
@@ -262,7 +272,7 @@ const R = v => (+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
-const alcoolPorCat = cat => /cerv|chop|destil|vinho|long neck|600|litrao/.test(norm(cat));
+const alcoolPorCat = cat => /cerv|chop|destil|vinho|long neck|600|litrao|cigarr|tabac|fumo|narguil|charuto|seda/.test(norm(cat));
 // preço do fardo/caixa (se cadastrado) vale para cada embalagem fechada
 function valor(p, q){ const n = p.por_emb > 1 && p.preco_emb > 0 ? Math.floor(q/p.por_emb) : 0; return Math.round((n*(p.preco_emb||0) + (q - n*(p.por_emb||1))*p.preco)*100)/100; }
 
@@ -285,7 +295,7 @@ const Local = {
   async cardapio(){
     const s = this.garante();
     info.loja = (s.config && s.config.loja) || 'Beer House';
-    return s.produtos.filter(p => p.preco > 0).map(p => ({id:p.id, nome:p.nome, cat:p.cat, emb:p.emb, por_emb:p.porEmb||1, preco:p.preco, preco_emb:p.precoEmb||0, estoque:p.estoque, gelada:!!p.gelada, foto:p.foto||'', alcool:typeof p.alcool === 'boolean' ? p.alcool : alcoolPorCat(p.cat),
+    return s.produtos.filter(p => p.preco > 0).map(p => ({id:p.id, nome:p.nome, cat:p.cat, emb:p.emb, por_emb:p.porEmb||1, preco:p.preco, preco_emb:p.precoEmb||0, estoque:p.estoque, gelada:!!p.gelada, foto:p.foto||'', grupo:(p.grupo||'').trim(), alcool:typeof p.alcool === 'boolean' ? p.alcool : alcoolPorCat(p.cat),
       vendidos:(s.movs||[]).reduce((a,m) => a + (m.pid === p.id && m.tipo === 'saida' ? -m.q : 0), 0)}));
   },
   pedidos(){ try{ return JSON.parse(localStorage.getItem(KEY_PED)) || []; }catch(e){ return []; } },
@@ -439,20 +449,62 @@ function limpaBusca(){ termo = ''; $('#busca').value = ''; $('#limpaBusca').hidd
 $('#busca').oninput = e => { termo = norm(e.target.value).trim(); $('#limpaBusca').hidden = !e.target.value; if(termo && catAtual){ catAtual = ''; desenhaCats(); } desenhaGrade(); $('#grade').scrollTop = 0; };
 $('#busca').onkeydown = e => { if(e.key === 'Enter') e.target.blur(); };
 $('#limpaBusca').onclick = () => { limpaBusca(); desenhaGrade(); };
+/* ---------- sabores: produtos com o mesmo "grupo" viram um card só ---------- */
+const sabores = g => produtos.filter(p => p.grupo === g);
+function cards(lista){
+  const vistos = new Set(), out = [];
+  for(const p of lista){
+    if(!p.grupo){ out.push(cardProd(p)); continue; }
+    if(vistos.has(p.grupo)) continue; vistos.add(p.grupo); out.push(cardGrupo(p.grupo));
+  }
+  return out.join('');
+}
+function cardGrupo(g){
+  const vs = sabores(g), disp = vs.filter(p => p.estoque > 0), q = vs.reduce((a,p) => a + (carrinho[p.id]||0), 0);
+  const capa = disp[0] || vs[0], precos = disp.map(p => p.preco), min = Math.min(...(precos.length ? precos : [capa.preco])), max = Math.max(...(precos.length ? precos : [capa.preco]));
+  return `<div class="prod ${q?'tem':''} ${disp.length?'':'esg'}" data-g="${esc(g)}">
+    <div class="img">${Arte.imagem(capa)}${capa.gelada && disp.length ? '<span class="gel">'+Arte.ic('floco')+' gelada</span>' : ''}${q ? `<span class="qt">${q}</span>` : ''}</div>
+    <div class="inf"><b>${esc(g)}</b>
+      <div class="pr">${min < max ? '<small>a partir de</small> ' : ''}${R(min)} <small>/un</small></div>
+      <div class="emb">${disp.length} ${disp.length === 1 ? 'sabor' : 'sabores'}</div>
+    </div>
+    ${disp.length ? `<div class="bts"><button class="f" data-sab="1">Escolher sabor</button></div>` : '<div class="bts">Esgotado</div>'}
+  </div>`;
+}
+let grupoAberto = '';
+function abreSabores(g){
+  grupoAberto = g;
+  $('#sabTit').textContent = g;
+  $('#sabLista').innerHTML = sabores(g).map(p => { const q = carrinho[p.id]||0, esg = p.estoque <= 0;
+    return `<div class="sab ${esg?'esg':''}" data-id="${p.id}"><div class="ic">${Arte.imagem(p)}</div>
+      <div class="nm"><b>${esc(p.nome)}</b><span>${R(p.preco)}/un${p.por_emb > 1 ? ' · '+p.emb+' c/ '+p.por_emb+': '+R(valor(p,p.por_emb)) : ''}</span></div>
+      ${esg ? '<div class="esgt">Esgotado</div>' : `${q ? `<span class="qts">${q}</span>` : ''}<button data-q="1">+1 un</button>${p.por_emb > 1 && p.estoque >= p.por_emb ? `<button class="f" data-q="${p.por_emb}">+ ${p.emb}</button>` : ''}`}</div>`; }).join('');
+  $('#sabLista').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { adiciona(b.closest('.sab').dataset.id, +b.dataset.q, b); abreSabores(g); });
+  $('#mSabores').classList.add('on');
+}
+$('#sabOk').onclick = () => { $('#mSabores').classList.remove('on'); grupoAberto = ''; };
 function desenhaGrade(){
   let html = '';
-  const tops = produtos.filter(p => p.vendidos > 0 && p.estoque > 0).sort((a,b) => b.vendidos - a.vendidos).slice(0,6);
-  if(!termo && !catAtual && tops.length >= 3) html = '<h3>Mais vendidos</h3>' + tops.map(cardProd).join('');
-  if(termo) html = produtos.filter(p => termo.split(/\s+/).every(w => norm(p.nome+' '+p.cat).includes(w))).map(cardProd).join('');
-  else if(catAtual) html = produtos.filter(p => p.cat === catAtual).map(cardProd).join('');
-  else for(const c of categorias()) html += `<h3>${esc(c)}</h3>` + produtos.filter(p => p.cat === c).map(cardProd).join('');
+  const tops = produtos.filter(p => p.vendidos > 0 && p.estoque > 0).sort((a,b) => b.vendidos - a.vendidos);
+  const topCards = cards(tops).split('<div class="prod').slice(1, 7).map(x => '<div class="prod'+x).join('');
+  if(!termo && !catAtual && (topCards.match(/class="prod/g)||[]).length >= 3) html = '<h3>Mais vendidos</h3>' + topCards;
+  if(termo) html = cards(produtos.filter(p => termo.split(/\s+/).every(w => norm(p.nome+' '+p.cat+' '+(p.grupo||'')).includes(w))));
+  else if(catAtual) html = cards(produtos.filter(p => p.cat === catAtual));
+  else for(const c of categorias()) html += `<h3>${esc(c)}</h3>` + cards(produtos.filter(p => p.cat === c));
   $('#grade').innerHTML = html || '<div class="vazio" style="grid-column:1/-1">'+(termo ? 'Não achamos esse produto.' : 'Nenhum produto disponível.')+'</div>';
   $('#grade').querySelectorAll('[data-q]').forEach(b => b.onclick = ev => {
     const card = b.closest('.prod'); adiciona(card.dataset.id, +b.dataset.q, b);
   });
+  $('#grade').querySelectorAll('[data-sab]').forEach(b => b.onclick = () => abreSabores(b.closest('.prod').dataset.g));
 }
 function atualizaCard(id){
   const p = produtos.find(x => x.id === id); if(!p) return;
+  if(p.grupo){
+    $('#grade').querySelectorAll('.prod[data-g]').forEach(el => { if(el.dataset.g !== p.grupo) return;
+      const t = document.createElement('div'); t.innerHTML = cardGrupo(p.grupo); const n = t.firstElementChild; el.replaceWith(n);
+      n.querySelector('[data-sab]')?.addEventListener('click', () => abreSabores(p.grupo)); });
+    return;
+  }
   // o mesmo produto pode aparecer em "Mais vendidos" e na categoria
   $('#grade').querySelectorAll(`.prod[data-id="${id}"]`).forEach(el => {
   const novo = document.createElement('div'); novo.innerHTML = cardProd(p); const n = novo.firstElementChild;

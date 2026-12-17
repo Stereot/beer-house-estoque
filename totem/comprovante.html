@@ -19,7 +19,7 @@ async function carrega(){
     const p = await r.json(); if(!r.ok) throw p.erro;
     m.replaceChildren(el('h1', p.loja), el('div','Código de retirada','m'), el('div', p.codigo, 'cod'), el('div','Senha ' + p.senha + ' · ' + new Date(p.pago_em).toLocaleString('pt-BR'),'m'),
       el('div', p.status === 'entregue' ? 'Pedido entregue' : 'Pago. Mostre esta tela no balcão.', 's' + (p.status === 'entregue' ? ' ok' : '')));
-    if(p.alcool && p.status !== 'entregue') m.append(el('div','Leve um documento com foto: bebida alcoólica só para maiores de 18 anos.','m'));
+    if(p.alcool && p.status !== 'entregue') m.append(el('div','Leve um documento com foto: pedido com itens só para maiores de 18 anos.','m'));
     for(const i of p.itens){ const l = el('div', undefined, 'l'); l.append(el('span', i.q + '×'), el('span', i.nome), el('span', R(i.total))); m.append(l); }
     const t = el('div', undefined, 'l t'); t.append(el('span','Total'), el('span',''), el('span', R(p.total))); m.append(t);
     m.append(el('div','Demonstração, sem cobrança. Não é documento fiscal.','m'));
