@@ -243,7 +243,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--am);outline-off
   <input id="nomeCli" type="text" placeholder="Seu nome" aria-label="Seu nome" maxlength="30" autocomplete="off">
   <div class="maior" id="avisoMaior">Seu pedido tem itens proibidos para menores de 18 anos. Leve um documento com foto ao balcão.</div>
   <div class="bts"><button class="sec" id="dadosVoltar">Voltar</button><button class="grande" id="dadosOk">Continuar</button></div></div></div>
-<div class="modal" id="mSabores"><div class="caixa sabcx"><h2 id="sabTit"></h2><p>Escolha o sabor</p><div id="sabLista"></div><div class="bts"><button class="grande" id="sabOk">Pronto</button></div></div></div>
+<div class="modal" id="mSabores"><div class="caixa sabcx"><h2 id="sabTit"></h2><p>Escolha uma opção</p><div id="sabLista"></div><div class="bts"><button class="grande" id="sabOk">Pronto</button></div></div></div>
 <div class="modal" id="mInativo"><div class="caixa"><h2>Ainda está aí?</h2><p>Seu pedido será cancelado em <b id="contInativo">15</b> segundos.</p><div class="bts"><button class="grande" id="btnSim">Sim, continuar</button></div></div></div>
 <div class="modal" id="mCancelar"><div class="caixa"><h2>Cancelar pedido?</h2><p>Os itens do carrinho serão removidos.</p><div class="bts"><button class="sec" id="btnNaoCanc">Não</button><button class="grande esc" id="btnSimCanc">Sim, cancelar</button></div></div></div>
 <div class="modal" id="mAdmin"><div class="caixa"><h2>Opções do totem</h2><p id="admInfo"></p>
@@ -466,9 +466,9 @@ function cardGrupo(g){
     <div class="img">${Arte.imagem(capa)}${capa.gelada && disp.length ? '<span class="gel">'+Arte.ic('floco')+' gelada</span>' : ''}${q ? `<span class="qt">${q}</span>` : ''}</div>
     <div class="inf"><b>${esc(g)}</b>
       <div class="pr">${min < max ? '<small>a partir de</small> ' : ''}${R(min)} <small>/un</small></div>
-      <div class="emb">${disp.length} ${disp.length === 1 ? 'sabor' : 'sabores'}</div>
+      <div class="emb">${disp.length || vs.length} ${(disp.length || vs.length) === 1 ? 'opção' : 'opções'}</div>
     </div>
-    ${disp.length ? `<div class="bts"><button class="f" data-sab="1">Escolher sabor</button></div>` : '<div class="bts">Esgotado</div>'}
+    ${disp.length ? `<div class="bts"><button class="f" data-sab="1">Escolher</button></div>` : '<div class="bts">Esgotado</div>'}
   </div>`;
 }
 let grupoAberto = '';
