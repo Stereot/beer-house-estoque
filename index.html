@@ -28,7 +28,7 @@ button{cursor:pointer}
 main{padding:14px 14px calc(var(--nav) + 24px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 main.comcarrinho{padding-bottom:calc(var(--nav) + 190px + env(safe-area-inset-bottom))}
 nav#nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav#nav a{flex:1;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;position:relative}
+nav#nav a{flex:1;min-width:0;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;position:relative}
 nav#nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav#nav a.on{color:var(--amber-d)}
 nav#nav .badge{position:absolute;top:7px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center}
@@ -91,6 +91,8 @@ h3{font-size:15px;margin:18px 2px 8px;color:var(--muted);text-transform:uppercas
 .cart .ln .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .cart .ln .nm span{font-size:12px;color:var(--muted)}
 .cart .ln .nm span.w{color:var(--red);font-weight:600}
+.val{display:flex;flex-direction:column;font-size:10.5px;color:var(--muted);font-weight:700}
+.val input{border:1px solid var(--line);border-radius:8px;height:38px;padding:0 4px;width:124px;background:#fff}
 .stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .stp button{width:38px;height:38px;border:0;background:#fafaf9;font-size:18px;font-weight:700}
 .stp input{width:46px;height:38px;border:0;text-align:center;font-weight:700;-moz-appearance:textfield}
@@ -135,6 +137,7 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:
 <header id="topo">
   <div class="logo">BH</div>
   <h1 id="nomeloja">Beer House<small>Controle de estoque</small></h1>
+  <span id="nv" hidden style="font-size:11.5px;font-weight:700;white-space:nowrap"></span>
   <button class="bk" id="btnBk" hidden></button>
 </header>
 <main id="view"></main>
@@ -143,6 +146,7 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:
   <a href="#estoque" data-v="estoque"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>Estoque</a>
   <a href="#mov" data-v="mov"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M17 20V4M13 8l4-4 4 4"/></svg>Movimentar</a>
   <a href="#pedido" data-v="pedido"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Pedido<span class="badge" id="bdg" hidden></span></a>
+  <a href="#totem" data-v="totem"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="16" rx="2"/><path d="M9 22h6M12 18v4M9 7h6M9 11h6"/></svg>Retiradas<span class="badge" id="bdgT" hidden></span></a>
   <a href="#mais" data-v="mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</a>
 </nav>
 <div id="sheetbg"></div>
@@ -150,16 +154,19 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:
 <div id="toast"></div>
 <div id="scanbox"></div>
 <input type="file" id="fileImp" accept=".json,application/json" hidden>
+<script src="config.js"></script>
 
 <script>
 'use strict';
 /* ============ dados ============ */
-const KEY = 'beerhouse-estoque-v1';
+const API = String(window.BH_API || '').replace(/\/$/, '');
+const NUVEM = !!API;
+const KEY = NUVEM ? 'beerhouse-nuvem-cache' : 'beerhouse-estoque-v1';
 const CATS = ['Cerveja lata','Cerveja long neck','Cerveja 600ml / litrão','Destilados','Vinhos','Refrigerante','Água','Energético','Gelo','Carvão','Petiscos','Outros'];
 const EMBS = ['unidade','fardo','caixa','engradado','pack'];
 const TIPOS = {saida:'Venda',entrada:'Entrada',perda:'Perda',ajuste:'Ajuste'};
 
-function blank(){ return {produtos:[],movs:[],config:{loja:'Beer House',fornecedorZap:''},ultimoBackup:0,criadoEm:Date.now()}; }
+function blank(){ return {produtos:[],movs:[],lotes:[],pedidos:[],config:{loja:'Beer House',fornecedorZap:'',diasValidade:15},ultimoBackup:0,criadoEm:Date.now()}; }
 function load(){
   try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.produtos)) return Object.assign(blank(), s); }catch(e){}
   return blank();
@@ -171,6 +178,80 @@ function save(){
   atualizaTopo();
 }
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ============ nuvem: cada operação vai pro servidor; o servidor manda de volta o que mudou ============ */
+const KEY_CHAVE = 'bh-gestor-chave', KEY_FILA = 'bh-fila', KEY_VER = 'bh-versao';
+let fila = []; try{ fila = JSON.parse(localStorage.getItem(KEY_FILA) || '[]'); }catch(e){}
+let versao = +localStorage.getItem(KEY_VER) || 0, estadoNuvem = 'conectando', pendenteRender = false;
+function envia(op){
+  if(!NUVEM) return;
+  if(op.op === 'substituir') versao = 0;
+  fila.push(op); localStorage.setItem(KEY_FILA, JSON.stringify(fila)); agendaSync(30);
+}
+async function api(path, corpo, chave){
+  const r = await fetch(API + path, {method: corpo ? 'POST' : 'GET', cache:'no-store',
+    headers:{'Content-Type':'application/json', 'X-Chave': chave ?? (localStorage.getItem(KEY_CHAVE) || '')}, body: corpo ? JSON.stringify(corpo) : undefined});
+  const d = await r.json().catch(() => ({}));
+  if(r.status === 401 && chave === undefined){ sair(); throw {auth:true}; }
+  if(!r.ok) throw {status:r.status, msg:d.erro};
+  return d;
+}
+async function enviaFila(){
+  while(fila.length){
+    const lote = fila.slice(0, 40);
+    try{ await api('/op', {ops:lote}); }
+    catch(e){
+      if(!(e.status && e.status < 500)) throw e;
+      for(const o of lote){   // uma recusada não derruba as outras
+        try{ await api('/op', o); }
+        catch(e2){ if(!(e2.status && e2.status < 500)) throw e2; toast('Não salvou: ' + (e2.msg || 'erro')); versao = 0; }
+      }
+    }
+    fila.splice(0, lote.length); localStorage.setItem(KEY_FILA, JSON.stringify(fila));
+  }
+}
+let syncT = null, sincronizando = false;
+function agendaSync(ms){ clearTimeout(syncT); syncT = setTimeout(sincroniza, ms); }
+async function sincroniza(){
+  if(!NUVEM || !localStorage.getItem(KEY_CHAVE)) return;
+  if(sincronizando){ agendaSync(400); return; }
+  sincronizando = true;
+  try{
+    await enviaFila();
+    const d = await api('/sync?desde=' + versao);
+    if(d.mudou) aplicaSync(d);
+    estadoNuvem = 'ok';
+  }catch(e){ if(!e.auth) estadoNuvem = 'offline'; }
+  finally{ sincronizando = false; marcaNuvem(); if(!document.hidden) agendaSync(estadoNuvem === 'ok' ? 5000 : 8000); }
+}
+function aplicaSync(d){
+  if(d.completo){ S.produtos = []; S.movs = []; S.lotes = []; S.pedidos = []; }
+  S.lotes = S.lotes || []; S.pedidos = S.pedidos || [];
+  const junta = (lista, novos) => { const ix = new Map(lista.map((x,i) => [x.id,i])); for(const n of novos||[]){ if(ix.has(n.id)) lista[ix.get(n.id)] = n; else { ix.set(n.id, lista.length); lista.push(n); } } };
+  junta(S.produtos, d.produtos); S.produtos = S.produtos.filter(p => p.ativo !== 0);
+  junta(S.movs, d.movs); S.movs = S.movs.filter(m => !m.apagado).sort((a,b) => a.t - b.t);
+  junta(S.lotes, d.lotes); S.lotes = S.lotes.filter(l => l.q > 0);
+  junta(S.pedidos, d.pedidos);
+  if(d.config) S.config = Object.assign({}, S.config, d.config);
+  if(d.ultimoBackup) S.ultimoBackup = d.ultimoBackup;
+  versao = d.versao; localStorage.setItem(KEY_VER, versao);
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  atualizaTopo();
+  const el = document.activeElement;
+  const digitando = el && view.contains(el) && /INPUT|SELECT|TEXTAREA/.test(el.tagName);
+  if(digitando || $('#sheet').classList.contains('on') || (rota === 'mov' && carrinho.length) || (rota === 'mais' && sub === 'contagem')) pendenteRender = true;
+  else render();
+}
+function marcaNuvem(){
+  const e = $('#nv'); if(!e) return;
+  e.hidden = !NUVEM;
+  e.textContent = estadoNuvem === 'ok' ? (fila.length ? '● enviando…' : '● online') : (estadoNuvem === 'offline' ? '● sem internet' + (fila.length ? ' (' + fila.length + ' na fila)' : '') : '● conectando');
+  e.style.color = estadoNuvem === 'ok' ? '#86efac' : (estadoNuvem === 'offline' ? '#fca5a5' : '#d6d3d1');
+}
+function sair(){ localStorage.removeItem(KEY_CHAVE); render(); }
+document.addEventListener('visibilitychange', () => { if(!document.hidden) agendaSync(0); });
+document.addEventListener('focusout', () => setTimeout(() => { if(pendenteRender && !$('#sheet').classList.contains('on') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))){ pendenteRender = false; if(!(rota === 'mov' && carrinho.length)) render(); } }, 300));
+
 
 /* ============ utilidades ============ */
 const $ = s => document.querySelector(s);
@@ -208,21 +289,26 @@ function busca(lista, q){
 function ordena(l){ return l.slice().sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR')); }
 
 /* ============ movimentos ============ */
-function registra(pid, tipo, delta, lote, obs){
+function registra(pid, tipo, delta, lote, obs, validade){
   const p = prod(pid); if(!p || !delta) return;
   p.estoque += delta;
-  S.movs.push({id:uid(), t:Date.now(), pid, nome:p.nome, tipo, q:delta, v:p.preco, c:p.custo, lote, obs:obs||''});
+  const m = {id:uid(), t:Date.now(), pid, nome:p.nome, tipo, q:delta, v:p.preco, c:p.custo, lote, obs:obs||''};
+  if(validade) m.validade = validade;
+  S.movs.push(m);
+  envia({op:'mov', id:m.id, t:m.t, pid, tipo, q:delta, lote:lote||'', obs:m.obs, validade:validade||''});
 }
 function desfazLote(lote){
   const ms = S.movs.filter(m => m.lote === lote);
   ms.forEach(m => { const p = prod(m.pid); if(p) p.estoque -= m.q; });
   S.movs = S.movs.filter(m => m.lote !== lote);
+  envia({op:'desfazLote', lote});
   save(); render(); toast('Desfeito');
 }
 function apagaMov(id){
   const m = S.movs.find(x => x.id === id); if(!m) return;
   const p = prod(m.pid); if(p) p.estoque -= m.q;
   S.movs = S.movs.filter(x => x.id !== id);
+  envia({op:'apagaMov', id});
   save();
 }
 function resumo(desde, ate){
@@ -252,13 +338,18 @@ function leRota(){ const h = (location.hash||'#painel').slice(1).split('/'); rot
 function render(){
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === rota));
   view.classList.remove('comcarrinho');
-  ({painel:vPainel, estoque:vEstoque, mov:vMov, pedido:vPedido, mais:vMais}[rota] || vPainel)();
+  if(NUVEM && !localStorage.getItem(KEY_CHAVE)) return vLogin();
+  $('#nav').style.display = '';
+  ({painel:vPainel, estoque:vEstoque, mov:vMov, pedido:vPedido, totem:vRetiradas, mais:vMais}[rota] || vPainel)();
   atualizaTopo();
 }
 function atualizaTopo(){
   $('#nomeloja').innerHTML = esc(S.config.loja || 'Beer House') + '<small>Controle de estoque</small>';
   const n = S.produtos.filter(p => status(p) !== 'ok').length;
   const b = $('#bdg'); b.hidden = !n; b.textContent = n;
+  const nt = (S.pedidos||[]).filter(p => p.status === 'pago').length;
+  const bt = $('#bdgT'); bt.hidden = !nt; bt.textContent = nt;
+  marcaNuvem();
   const bk = $('#btnBk'); const dias = diasSemBackup();
   bk.hidden = !(S.produtos.length && dias >= 3);
   bk.textContent = '⚠ backup';
@@ -321,6 +412,7 @@ function vPainel(){
       <div class="card stat ${falta.length ? 'alerta' : ''}" data-go="#pedido"><span>Em falta</span><b>${falta.length}</b><span>produtos zerados</span></div>
       <div class="card stat ${baixo.length ? 'aviso' : ''}" data-go="#pedido"><span>Acabando</span><b>${baixo.length}</b><span>abaixo do mínimo</span></div>
     </div>
+    ${blocoPainel()}
     <div class="card stat" style="margin-top:10px"><span>Dinheiro parado no estoque (preço de custo)</span><b>${R(valorEst)}</b><span>vira ${R(valorVenda)} se vender tudo · ${S.produtos.length} produtos cadastrados</span></div>
     <div class="row" style="margin-top:12px;gap:8px">
       <button class="btn full" data-go="#mov/saida">Registrar venda</button>
@@ -403,6 +495,7 @@ function fichaProduto(id){
       <div class="card stat"><span>Custo / Venda</span><b style="font-size:18px">${R(p.custo)} / ${R(p.preco)}</b><span>margem ${p.preco ? Math.round((p.preco-p.custo)/p.preco*100) : 0}%</span></div>
       <div class="card stat"><span>Vende por dia (30d)</span><b>${porDia ? porDia.toLocaleString('pt-BR',{maximumFractionDigits:1}) : '—'}</b><span>${dura !== null ? 'dá pra ~'+dura+' dias' : 'sem vendas ainda'}</span></div>
     </div>
+    ${lotesHTML(p)}
     <div class="row" style="gap:8px">
       <button class="btn full" id="vd">Vender</button>
       <button class="btn claro full" id="en">Entrada</button>
@@ -467,16 +560,17 @@ function formProduto(p, codInicial){
     if(novo){
       const np = Object.assign({id:uid(), estoque:0, criado:Date.now()}, dados);
       S.produtos.push(np);
+      envia({op:'produto', p:Object.assign({}, np)});
       const ini = int($('#ps').value);
       if(ini) registra(np.id, 'ajuste', ini, uid(), 'estoque inicial');
       save(); fechaSheet(); render(); toast('Cadastrado: '+nome, 'Cadastrar outro', () => formProduto());
     } else {
-      Object.assign(p, dados); save(); fechaSheet(); render(); toast('Salvo');
+      Object.assign(p, dados); envia({op:'produto', p:Object.assign({}, p)}); save(); fechaSheet(); render(); toast('Salvo');
     }
   };
   if($('#del')) $('#del').onclick = () => {
     if(!confirm('Excluir "'+p.nome+'"? O histórico de vendas dele continua nos relatórios.')) return;
-    S.produtos = S.produtos.filter(x => x !== p); save(); fechaSheet(); render(); toast('Produto excluído');
+    S.produtos = S.produtos.filter(x => x !== p); envia({op:'excluirProduto', id:p.id}); save(); fechaSheet(); render(); toast('Produto excluído');
   };
 }
 
@@ -535,6 +629,7 @@ function desenhaCart(){
     total += l.q * preco(p); itens += l.q;
     const falta = modo !== 'entrada' && l.q > p.estoque;
     return `<div class="ln"><div class="nm"><b>${esc(p.nome)}</b><span class="${falta?'w':''}">${falta ? 'sistema diz que só tem '+N(p.estoque) : (qtEmb(p,l.q) || R(l.q*preco(p)))}</span></div>
+      ${modo === 'entrada' ? `<label class="val" title="Validade (opcional)"><span>validade</span><input type="date" data-v="${i}" value="${l.val||''}"></label>` : ''}
       <div class="stp"><button data-i="${i}" data-d="-1">−</button><input data-i="${i}" inputmode="numeric" value="${l.q}"><button data-i="${i}" data-d="1">+</button></div></div>`;
   }).join('');
   const rot = {saida:'Confirmar venda', entrada:'Confirmar entrada', perda:'Registrar perda'}[modo];
@@ -543,11 +638,12 @@ function desenhaCart(){
     <button class="btn sm claro" id="lim">Limpar</button><button class="btn ${modo==='saida'?'':modo==='entrada'?'amber':'perigo'}" id="conf">${rot}</button></div>
     <div class="linhas">${linhas}</div></div>`;
   box.querySelectorAll('button[data-d]').forEach(b => b.onclick = () => { const l = carrinho[+b.dataset.i]; l.q = Math.max(0, l.q + (+b.dataset.d)); carrinho = carrinho.filter(x => x.q > 0); desenhaCart(); });
+  box.querySelectorAll('input[data-v]').forEach(inp => inp.onchange = () => { carrinho[+inp.dataset.v].val = inp.value; });
   box.querySelectorAll('input[data-i]').forEach(inp => inp.onchange = () => { carrinho[+inp.dataset.i].q = Math.max(0,int(inp.value)); carrinho = carrinho.filter(x => x.q > 0); desenhaCart(); });
   $('#lim').onclick = () => { carrinho = []; desenhaCart(); };
   $('#conf').onclick = () => {
     const lote = uid(), sinal = modo === 'entrada' ? 1 : -1;
-    carrinho.forEach(l => registra(l.pid, modo, sinal * l.q, lote));
+    carrinho.forEach(l => registra(l.pid, modo, sinal * l.q, lote, '', modo === 'entrada' ? l.val : ''));
     const msg = {saida:'Venda de '+R(total)+' registrada', entrada:N(itens)+' un. entraram no estoque', perda:'Perda registrada'}[modo];
     carrinho = []; fMov = ''; save(); vMov();
     toast(msg, 'Desfazer', () => desfazLote(lote));
@@ -583,17 +679,22 @@ function vPedido(){
 
 /* ============ MAIS ============ */
 function vMais(){
-  const subs = {historico:vHist, relatorio:vRel, contagem:vCont, backup:vBackup, config:vConfig};
+  const subs = {historico:vHist, relatorio:vRel, contagem:vCont, backup:vBackup, config:vConfig, validade:vValidade};
   if(subs[sub]) return subs[sub]();
   view.innerHTML = `<h2>Mais</h2><div class="menu">
     <button data-s="relatorio"><i>📊</i><div>Relatório de vendas<span>hoje, 7 dias, mês · lucro · mais vendidos</span></div></button>
     <button data-s="historico"><i>📒</i><div>Histórico (o “caderno”)<span>tudo que foi lançado, dia a dia</span></div></button>
     <button data-s="contagem"><i>✅</i><div>Conferência de estoque<span>contou a prateleira? lança tudo de uma vez</span></div></button>
+    <button data-s="validade"><i>⏳</i><div>Validades<span>o que vence primeiro · dar baixa como perda</span></div></button>
     <button data-s="backup"><i>💾</i><div>Backup e planilha<span>salvar cópia, restaurar, exportar pro Excel</span></div></button>
-    <button data-s="config"><i>⚙️</i><div>Configurações<span>nome da loja, WhatsApp do fornecedor</span></div></button>
+    <button data-s="config"><i>⚙️</i><div>Configurações<span>nome da loja, WhatsApp do fornecedor, aviso de validade</span></div></button>
+    ${NUVEM && S.config.totemLink ? '<button id="lt"><i>🔗</i><div>Link do totem<span>mandar no WhatsApp pra abrir no tablet</span></div></button>' : ''}
+    ${NUVEM ? '<button id="sr"><i>🚪</i><div>Sair deste aparelho<span>pede a senha de novo</span></div></button>' : ''}
   </div>
-  <p style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px">Os dados ficam guardados neste aparelho e funcionam sem internet.<br>Instale na tela inicial: menu do navegador → “Adicionar à tela inicial”.</p>`;
+  <p style="color:var(--muted);font-size:12.5px;text-align:center;margin-top:24px">${NUVEM ? 'Os dados ficam na nuvem: celular e totem veem o mesmo estoque.' : 'Os dados ficam guardados neste aparelho e funcionam sem internet.'}<br>Instale na tela inicial: menu do navegador → “Adicionar à tela inicial”.</p>`;
   view.querySelectorAll('[data-s]').forEach(b => b.onclick = () => go('#mais/'+b.dataset.s));
+  if($('#lt')) $('#lt').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent('Totem ' + (S.config.loja||'Beer House') + ' (abra no tablet): ' + S.config.totemLink), '_blank');
+  if($('#sr')) $('#sr').onclick = () => { if(confirm('Sair deste aparelho?')) sair(); };
 }
 const voltar = '<button class="voltar" onclick="go(\'#mais\')">‹ Voltar</button>';
 
@@ -680,10 +781,10 @@ function vBackup(){
       <button id="bm"><i>🧾</i><div>Planilha de movimentos (Excel)<span>todo o histórico de vendas, entradas e perdas</span></div></button>
     </div>`;
   const arq = () => { const n = 'estoque-'+norm(S.config.loja||'loja').replace(/[^a-z0-9]+/g,'-')+'-'+hoje()+'.json'; return new File([JSON.stringify(S)], n, {type:'application/json'}); };
-  $('#bx').onclick = () => { baixa(arq()); S.ultimoBackup = Date.now(); save(); vBackup(); toast('Backup salvo'); };
+  $('#bx').onclick = () => { baixa(arq()); S.ultimoBackup = Date.now(); envia({op:'backupFeito'}); save(); vBackup(); toast('Backup salvo'); };
   if($('#bs')) $('#bs').onclick = async () => {
     const f = arq();
-    try{ if(navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'Backup do estoque'}); S.ultimoBackup = Date.now(); save(); vBackup(); } else baixa(f); }catch(e){}
+    try{ if(navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'Backup do estoque'}); S.ultimoBackup = Date.now(); envia({op:'backupFeito'}); save(); vBackup(); } else baixa(f); }catch(e){}
   };
   $('#bi').onclick = () => $('#fileImp').click();
   $('#bc').onclick = () => baixa(csv('estoque-'+hoje()+'.csv', [['Produto','Categoria','Estoque (un)','Embalagem','Un/emb','Mínimo','Custo un','Preço un','Valor em estoque (custo)','Situação']]
@@ -702,7 +803,7 @@ $('#fileImp').onchange = async e => {
     const d = JSON.parse(await f.text());
     if(!Array.isArray(d.produtos) || !Array.isArray(d.movs)) throw 0;
     if(!confirm('Restaurar este backup?\n'+d.produtos.length+' produtos, '+d.movs.length+' lançamentos.\nOs dados atuais deste aparelho serão substituídos.')) return;
-    S = Object.assign(blank(), d); S.ultimoBackup = Date.now(); save(); go('#painel'); toast('Backup restaurado');
+    S = Object.assign(blank(), d); S.ultimoBackup = Date.now(); envia({op:'substituir', produtos:S.produtos, movs:S.movs, config:S.config}); save(); go('#painel'); toast('Backup restaurado');
   }catch(err){ toast('Esse arquivo não é um backup válido'); }
 };
 
@@ -711,6 +812,7 @@ function vConfig(){
     <div class="card">
       <div class="f"><label>Nome da loja</label><input id="cl" value="${esc(S.config.loja)}"></div>
       <div class="f"><label>WhatsApp do fornecedor</label><input id="cz" inputmode="tel" value="${esc(S.config.fornecedorZap)}" placeholder="(27) 99999-9999"><small>usado no botão “Enviar no WhatsApp” do pedido</small></div>
+      <div class="f"><label>Avisar validade com quantos dias de antecedência</label><input id="cd" inputmode="numeric" value="${S.config.diasValidade || 15}"></div>
       <button class="btn amber full" id="ok">Salvar</button>
     </div>
     <h3>Dados</h3>
@@ -718,12 +820,112 @@ function vConfig(){
       <button id="ex"><i>🧪</i><div>Carregar dados de exemplo<span>substitui tudo por uma loja de demonstração</span></div></button>
       <button id="zr" style="color:var(--red)"><i>🗑️</i><div>Apagar tudo e começar do zero<span>faça backup antes!</span></div></button>
     </div>`;
-  $('#ok').onclick = () => { S.config.loja = $('#cl').value.trim() || 'Beer House'; S.config.fornecedorZap = $('#cz').value.trim(); save(); toast('Salvo'); };
+  $('#ok').onclick = () => { S.config.loja = $('#cl').value.trim() || 'Beer House'; S.config.fornecedorZap = $('#cz').value.trim(); S.config.diasValidade = Math.max(1, int($('#cd').value) || 15); envia({op:'config', config:S.config}); save(); toast('Salvo'); };
   $('#ex').onclick = () => { if(S.produtos.length && !confirm('Substituir os dados atuais pelo exemplo?')) return; carregaExemplo(); go('#painel'); toast('Exemplo carregado'); };
   $('#zr').onclick = () => {
     if(prompt('Isso apaga TODOS os produtos e o histórico deste aparelho.\nDigite APAGAR pra confirmar:') !== 'APAGAR') return;
-    const cfg = S.config; S = blank(); S.config = cfg; save(); go('#painel'); toast('Tudo apagado');
+    const cfg = S.config; S = blank(); S.config = cfg; envia({op:'substituir', produtos:[], movs:[], config:cfg}); save(); go('#painel'); toast('Tudo apagado');
   };
+}
+
+/* ============ nuvem: login, retiradas, validades ============ */
+function vLogin(){
+  $('#nav').style.display = 'none';
+  const antigo = (() => { try{ const s = JSON.parse(localStorage.getItem('beerhouse-estoque-v1')); return s && s.produtos && s.produtos.length ? s : null; }catch(e){ return null; } })();
+  view.innerHTML = `<div class="card" style="text-align:center;padding:28px 18px;margin-top:30px">
+    <div style="font-size:46px">🔐</div><h2 style="margin:8px 0">Área do gestor</h2>
+    <p style="color:var(--muted);margin:0 0 18px">Digite a senha da loja. Fica salva neste aparelho.</p>
+    <div class="f"><input id="sn" type="password" placeholder="Senha" autocomplete="current-password" style="text-align:center;font-size:20px"></div>
+    <button class="btn amber full" id="en">Entrar</button>
+    <p id="er" style="color:var(--red);font-weight:700;min-height:20px"></p></div>`;
+  const entrar = async () => {
+    const k = $('#sn').value.trim(); if(!k) return;
+    $('#en').disabled = true; $('#er').textContent = '';
+    try{
+      const d = await fetch(API + '/ping', {headers:{'X-Chave':k}}).then(r => r.json());
+      if(d.papel !== 'gestor') throw 0;
+      localStorage.setItem(KEY_CHAVE, k); versao = 0; S = blank(); render(); sincroniza();
+    }catch(e){ if($('#er')) $('#er').textContent = e === 0 ? 'Senha errada' : 'Sem conexão com a nuvem'; }
+    if($('#en')) $('#en').disabled = false;
+  };
+  $('#en').onclick = entrar; $('#sn').onkeydown = e => { if(e.key === 'Enter') entrar(); };
+}
+const FORMAS_PG = {pix:'Pix', debito:'Débito', credito:'Crédito', dinheiro:'Dinheiro'};
+function pedHTML(p){
+  return `<div class="card" style="${p.status==='pago'?'border-color:#fde68a':''}">
+    <div class="row"><b style="font-size:26px;letter-spacing:.15em">${esc(p.codigo)}</b>
+      <span style="flex:1;color:var(--muted);font-size:13px">senha ${p.senha} · ${horaBR(p.pago_em||p.criado)} · ${FORMAS_PG[p.forma]||''}</span><b>${R(p.total)}</b></div>
+    <div style="font-size:15px;margin:8px 0 10px">${p.itens.map(l => `<b>${l.q}×</b> ${esc(l.nome)}${(() => { const x = prod(l.pid); const e = x && qtEmb(x, l.q); return e ? ' <span style="color:var(--muted)">('+e+')</span>' : ''; })()}`).join('<br>')}</div>
+    ${p.status==='pago' ? `<button class="btn amber full" data-ent="${p.id}">Entregar ao cliente</button>` : `<span class="tag entrada">ENTREGUE ${p.entregue_em ? horaBR(p.entregue_em) : ''}</span>`}</div>`;
+}
+function vRetiradas(){
+  const peds = (S.pedidos||[]).slice().sort((a,b) => (b.pago_em||b.criado) - (a.pago_em||a.criado));
+  const pend = peds.filter(p => p.status === 'pago');
+  const ent = peds.filter(p => p.status === 'entregue' && diaKey(p.entregue_em||p.criado) === hoje());
+  view.innerHTML = `<h2>Retiradas do totem</h2>
+    <div class="busca"><input id="cod" placeholder="Código do comprovante" maxlength="4" autocomplete="off" style="text-transform:uppercase;font-size:20px;letter-spacing:.2em;font-weight:800;text-align:center"><button id="bc" style="width:auto;padding:0 18px;font-weight:800;font-size:15px">Conferir</button></div>
+    <h3>Pagos, esperando retirada (${pend.length})</h3>
+    <div class="lista">${pend.map(pedHTML).join('') || '<div class="vazio">Nenhum pedido esperando.</div>'}</div>
+    ${ent.length ? `<h3>Entregues hoje (${ent.length})</h3><div class="lista">${ent.map(pedHTML).join('')}</div>` : ''}
+    ${NUVEM ? '' : '<p style="color:var(--muted);text-align:center;font-size:13px">Os pedidos do totem aparecem aqui quando o sistema está ligado à nuvem.</p>'}`;
+  view.querySelectorAll('[data-ent]').forEach(b => b.onclick = () => entregar(b.dataset.ent));
+  const conferir = () => {
+    const c = $('#cod').value.trim().toUpperCase(); if(c.length < 4) return;
+    const p = peds.find(x => x.codigo === c && diaKey(x.criado) === hoje()) || peds.find(x => x.codigo === c);
+    if(!p){ toast('Código '+c+' não encontrado'); agendaSync(0); return; }
+    abreSheet(`<h2>Código ${esc(c)}</h2>${pedHTML(p)}<div style="height:10px"></div>
+      ${p.status==='aguardando' ? '<p style="color:var(--red);font-weight:700">Esse pedido NÃO foi pago.</p>' : ''}${p.status==='cancelado' ? '<p style="color:var(--red);font-weight:700">Pedido cancelado.</p>' : ''}
+      <button class="btn claro full" onclick="fechaSheet()">Fechar</button>`);
+    $('#sheet').querySelectorAll('[data-ent]').forEach(b => b.onclick = () => { fechaSheet(); entregar(b.dataset.ent); });
+  };
+  $('#bc').onclick = conferir; $('#cod').onkeydown = e => { if(e.key === 'Enter') conferir(); };
+}
+function entregar(id){
+  const p = (S.pedidos||[]).find(x => x.id === id); if(!p) return;
+  if(!confirm('Entregar o pedido ' + p.codigo + ' (' + p.itens.reduce((a,l) => a + l.q, 0) + ' itens)?')) return;
+  p.status = 'entregue'; p.entregue_em = Date.now();
+  envia({op:'entregar', id}); save(); render(); toast('Pedido ' + p.codigo + ' entregue');
+}
+function lotesVencendo(){
+  const lim = new Date(); lim.setDate(lim.getDate() + (+S.config.diasValidade || 15));
+  const limS = diaKey(lim);
+  return (S.lotes||[]).filter(l => l.q > 0 && l.validade && l.validade <= limS && prod(l.pid)).sort((a,b) => a.validade.localeCompare(b.validade));
+}
+function diasPara(v){ return Math.round((new Date(v+'T12:00') - new Date(hoje()+'T12:00')) / 864e5); }
+function textoDias(v){ const d = diasPara(v); return d < 0 ? 'venceu há '+(-d)+' dia'+(d<-1?'s':'') : d === 0 ? 'vence HOJE' : 'vence em '+d+' dia'+(d>1?'s':''); }
+function lotesHTML(p){
+  const ls = (S.lotes||[]).filter(l => l.pid === p.id && l.q > 0).sort((a,b) => a.validade.localeCompare(b.validade));
+  if(!ls.length) return '';
+  return `<h3 style="margin-top:0">Validades</h3><div class="card" style="margin-bottom:12px">${ls.map(l => `<div class="row" style="padding:5px 0;font-size:14.5px"><span style="flex:1">${new Date(l.validade+'T12:00').toLocaleDateString('pt-BR')} <span style="color:${diasPara(l.validade) <= (+S.config.diasValidade||15) ? 'var(--red)' : 'var(--muted)'};font-size:12.5px">${textoDias(l.validade)}</span></span><b>${N(l.q)} un</b></div>`).join('')}</div>`;
+}
+function vValidade(){
+  const todos = (S.lotes||[]).filter(l => l.q > 0 && prod(l.pid)).sort((a,b) => a.validade.localeCompare(b.validade));
+  const dias = +S.config.diasValidade || 15;
+  view.innerHTML = `${voltar}<h2>Validades</h2>
+    <p style="color:var(--muted);margin:-6px 2px 12px;font-size:14px">Coloque a validade ao lançar uma <b>Entrada</b>. A venda tira primeiro do que vence antes.</p>
+    ${todos.length ? `<div class="lista">${todos.map(l => { const p = prod(l.pid), d = diasPara(l.validade);
+      return `<div class="item"><div class="nm"><b>${esc(p.nome)}</b><span>${new Date(l.validade+'T12:00').toLocaleDateString('pt-BR')} · <b style="display:inline;font-size:inherit;color:${d < 0 ? 'var(--red)' : d <= dias ? 'var(--amber-d)' : 'inherit'}">${textoDias(l.validade)}</b></span></div>
+        <div class="qt"><b>${N(l.q)}</b><span>un</span></div>${d <= dias ? `<button class="btn sm perigo" data-l="${l.id}">Perda</button>` : ''}</div>`; }).join('')}</div>`
+    : '<div class="vazio"><b>Nenhuma validade cadastrada</b>Na tela Movimentar → Entrada, preencha a validade de cada item.</div>'}`;
+  view.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+    const l = S.lotes.find(x => x.id === b.dataset.l), p = prod(l.pid);
+    const q = int(prompt('Quantas unidades de ' + p.nome + ' vão pro lixo por validade?', l.q));
+    if(!q || q < 0) return;
+    const lote = uid(); registra(p.id, 'perda', -q, lote, 'validade ' + new Date(l.validade+'T12:00').toLocaleDateString('pt-BR'));
+    l.q = Math.max(0, l.q - q); save(); vValidade(); toast('Perda registrada', 'Desfazer', () => desfazLote(lote));
+  });
+}
+function blocoPainel(){
+  let h = '';
+  const pend = (S.pedidos||[]).filter(p => p.status === 'pago');
+  if(pend.length) h += `<div class="card stat aviso" style="margin-top:10px" data-go="#totem"><span>Totem</span><b>${pend.length} retirada${pend.length>1?'s':''} esperando no balcão</b><span>toque pra conferir e entregar</span></div>`;
+  const venc = lotesVencendo();
+  if(venc.length) h += `<div class="card stat alerta" style="margin-top:10px" data-go="#mais/validade"><span>Validade</span><b>${venc.length} lote${venc.length>1?'s':''} vencendo</b><span>${venc.slice(0,3).map(l => esc(prod(l.pid).nome)+' ('+textoDias(l.validade)+')').join(' · ')}</span></div>`;
+  const t0 = inicioDia(0); let tot = 0, bal = 0;
+  for(const m of S.movs) if(m.t >= t0 && m.tipo === 'saida'){ const v = -m.q*m.v; if(String(m.obs||'').startsWith('totem')) tot += v; else bal += v; }
+  if(tot) h += `<div class="card stat" style="margin-top:10px"><span>Vendas de hoje por canal</span><b style="font-size:18px">Totem ${R(tot)} · Balcão ${R(bal)}</b>
+    <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px"><div style="width:${Math.round(tot/(tot+bal)*100)}%;background:var(--amber)"></div><div style="flex:1;background:var(--ink)"></div></div></div>`;
+  return h;
 }
 
 /* ============ leitor de código de barras ============ */
@@ -803,11 +1005,12 @@ function carregaExemplo(){
   }
   movs.sort((a,b) => a.t - b.t);
   S = blank(); S.config.loja = 'Beer House'; S.produtos = prods; S.movs = movs; S.exemplo = true; S.ultimoBackup = Date.now();
-  carrinho = []; pedQ = {}; save(); render();
+  carrinho = []; pedQ = {}; envia({op:'substituir', produtos:S.produtos, movs:S.movs, config:S.config}); save(); render();
 }
 
 /* ============ início ============ */
 leRota(); render();
+if(NUVEM) sincroniza();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

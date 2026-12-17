@@ -215,6 +215,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
     <button class="grande esc" id="admFechar" style="justify-content:center">Fechar</button>
   </div></div></div>
 <div id="toast"></div>
+<script src="../config.js"></script>
 
 <script>
 'use strict';
@@ -329,7 +330,28 @@ const Servidor = {
   async pagar(id, forma){ return this.j('/api/totem/pagar', {id, forma}); },
   async cancelar(id){ try{ await this.j('/api/totem/cancelar', {id}); }catch(e){} }
 };
+// ---- nuvem: estoque compartilhado com a tela do gestor (de qualquer lugar)
+const API = String(window.BH_API || '').replace(/\/$/, '');
+const chaveTotem = (() => { const k = new URLSearchParams(location.search).get('k'); if(k) localStorage.setItem('bh-totem-chave', k); return localStorage.getItem('bh-totem-chave') || ''; })();
+const Nuvem = {
+  async op(o){
+    const r = await fetch(API + '/op', {method:'POST', headers:{'Content-Type':'application/json','X-Chave':chaveTotem}, body:JSON.stringify(o)});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw {msg:d.erro || 'Sem conexão', pid:d.pid, disponivel:d.disponivel};
+    return d.res[0];
+  },
+  async cardapio(){
+    const r = await fetch(API + '/cardapio', {headers:{'X-Chave':chaveTotem}, cache:'no-store'});
+    if(!r.ok) throw {msg: r.status === 401 ? 'Totem sem autorização: abra pelo link enviado' : 'Sem conexão'};
+    const d = await r.json(); info.loja = d.loja;
+    return d.produtos.map(p => Object.assign(p, {gelada:geladaPorCat(p.cat)}));
+  },
+  async criar(itens){ return (await this.op({op:'pedido', itens})).pedido; },
+  async pagar(id, forma){ return (await this.op({op:'pagar', id, forma})).pedido; },
+  async cancelar(id){ try{ await this.op({op:'cancelar', id}); }catch(e){} }
+};
 let Fonte = Local;
+if(API && chaveTotem){ Fonte = Nuvem; modo = 'nuvem'; }
 
 function geraCodigo(){ const L = 'ACDEFHJKMNPRTUVWXY3479'; let c = ''; for(let i=0;i<4;i++) c += L[Math.floor(Math.random()*L.length)]; return c; }
 
@@ -371,7 +393,7 @@ $('#btnComecar').onclick = async () => {
 
 async function carregar(){
   try{ produtos = await Fonte.cardapio(); }
-  catch(e){ toast('Sem conexão com o sistema da loja'); produtos = produtos || []; }
+  catch(e){ toast(e.msg || 'Sem conexão com o sistema da loja'); produtos = produtos || []; }
   $('#nomeLoja').textContent = $('#nomeLoja2').textContent = info.loja || 'Beer House';
 }
 
@@ -547,7 +569,7 @@ function comprovante(){
       <div class="it"><span class="n">Forma de pagamento</span><span>${FORMAS[pedido.forma] || pedido.forma}</span></div>
       <hr>
       <div class="c mini">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR')} · Pedido ${esc(pedido.id.slice(-8).toUpperCase())}<br>
-      Comprovante de pedido — não é documento fiscal${modo === 'local' ? '<br><b>DEMONSTRAÇÃO · sem cobrança</b>' : ''}</div>
+      Comprovante de pedido — não é documento fiscal<br><b>DEMONSTRAÇÃO · sem cobrança</b></div>
     </div>
     <div class="mostre">Mostre este comprovante no <b>balcão</b> para retirar seus produtos.<br>Código <b>${esc(pedido.codigo)}</b></div>`;
   mostra('comprovante');
@@ -598,13 +620,15 @@ $('#cantoAdmin').addEventListener('pointerdown', () => {
   if(toques.length >= 5){ toques = []; abreAdmin(); }
 });
 function abreAdmin(){
-  $('#admInfo').innerHTML = modo === 'servidor' ? 'Ligado ao sistema da loja.' : 'Modo demonstração: produtos e estoque do app de estoque deste aparelho. Pagamento simulado.';
+  $('#admInfo').innerHTML = modo === 'nuvem' ? 'Ligado à nuvem: vendas baixam o estoque do gestor na hora. Pagamento simulado.' : modo === 'servidor' ? 'Ligado ao sistema da loja.' : 'Modo demonstração: produtos e estoque do app de estoque deste aparelho. Pagamento simulado.';
   $('#mAdmin').classList.add('on');
 }
 $('#admFechar').onclick = () => $('#mAdmin').classList.remove('on');
 $('#admTela').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : entrarTelaCheia(); $('#mAdmin').classList.remove('on'); };
 $('#admRecarregar').onclick = async () => { await carregar(); desenhaCats(); desenhaGrade(); $('#mAdmin').classList.remove('on'); toast('Produtos atualizados'); };
 $('#admEstoque').onclick = () => { location.href = modo === 'servidor' ? '/caixa' : '../#estoque'; };
+// produtos e estoque atualizados de tempos em tempos (o gestor pode mudar preço/estoque)
+setInterval(() => { if(tela === 'descanso' && modo !== 'local') carregar(); }, 60000);
 
 /* ---------- produtos de exemplo (mesmo formato do app de estoque) ---------- */
 function exemplo(){
@@ -638,7 +662,7 @@ function exemplo(){
 
 /* ---------- início: descobre se está ligado ao servidor da loja ---------- */
 (async () => {
-  try{
+  if(modo !== 'nuvem') try{
     const r = await fetch('/api/ping', {cache:'no-store'});
     const d = r.ok ? await r.json() : null;
     if(d && d.ok){ modo = 'servidor'; Fonte = Servidor; }
