@@ -17,139 +17,139 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .tela{position:fixed;inset:0;display:none;flex-direction:column}
 .tela.on{display:flex}
-.demo{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:50;background:#7c2d12;color:#fed7aa;font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 10px;border-radius:0 0 8px 8px;pointer-events:none}
+.demo{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:50;background:#7c2d12;color:#fed7aa;font-size:14px;font-weight:800;letter-spacing:.08em;padding:3px 12px;border-radius:0 0 12px 12px;pointer-events:none}
 
 /* ---------- descanso ---------- */
-#descanso{background:radial-gradient(circle at 50% 30%,#3a2f25 0%,#1c1917 65%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:30px}
-#descanso .logo{width:130px;height:130px;border-radius:32px;background:var(--am);display:grid;place-items:center;font-size:70px;box-shadow:0 20px 60px rgba(217,119,6,.45);animation:boia 3.5s ease-in-out infinite}
+#descanso{background:radial-gradient(circle at 50% 30%,#3a2f25 0%,#1c1917 65%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:32px}
+#descanso .logo{width:130px;height:130px;border-radius:20px;background:var(--am);display:grid;place-items:center;font-size:72px;box-shadow:0 20px 60px rgba(217,119,6,.45);animation:boia 3.5s ease-in-out infinite}
 @keyframes boia{50%{transform:translateY(-12px)}}
-#descanso h1{font-size:46px;margin:30px 0 6px;letter-spacing:-.02em}
-#descanso p{color:#d6d3d1;font-size:21px;margin:0}
-#descanso .toque{margin-top:60px;background:var(--am);color:var(--ink);font-weight:900;font-size:28px;padding:26px 54px;border-radius:999px;animation:pulsa 1.8s ease-in-out infinite}
+#descanso h1{font-size:48px;margin:32px 0 8px;letter-spacing:-.02em}
+#descanso p{color:#d6d3d1;font-size:18px;margin:0}
+#descanso .toque{margin-top:60px;background:var(--am);color:var(--ink);font-weight:900;font-size:32px;padding:28px 56px;border-radius:999px;animation:pulsa 1.8s ease-in-out infinite}
 @keyframes pulsa{50%{box-shadow:0 0 0 18px rgba(217,119,6,.18)}}
-#descanso .promo{margin-top:46px;min-height:60px;font-size:20px;color:#fde68a;transition:opacity .5s}
-#descanso .rodape{position:absolute;bottom:22px;color:#78716c;font-size:14px}
+#descanso .promo{margin-top:48px;min-height:60px;font-size:18px;color:#fde68a;transition:opacity .5s}
+#descanso .rodape{position:absolute;bottom:22px;color:#a8a29e;font-size:14px}
 
 /* ---------- topo ---------- */
-.topo{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--ink);color:#fff;padding-top:calc(14px + env(safe-area-inset-top))}
-.topo .lg{width:46px;height:46px;border-radius:12px;background:var(--am);display:grid;place-items:center;font-size:26px}
-.topo h2{margin:0;font-size:22px;flex:1}
+.topo{display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--ink);color:#fff;padding-top:calc(16px + env(safe-area-inset-top))}
+.topo .lg{width:46px;height:46px;border-radius:12px;background:var(--am);display:grid;place-items:center;font-size:24px}
+.topo h2{margin:0;font-size:24px;flex:1}
 .topo h2 small{display:block;font-weight:400;font-size:14px;color:#a8a29e}
-.topo .sair{background:#44403c;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;font-size:16px}
+.topo .sair{background:#44403c;color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;font-size:16px}
 
 /* ---------- catálogo ---------- */
-.cats{display:flex;gap:10px;overflow-x:auto;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none;flex-shrink:0}
+.cats{display:flex;gap:12px;overflow-x:auto;padding:16px 16px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none;flex-shrink:0}
 .cats::-webkit-scrollbar{display:none}
-.cat{flex-shrink:0;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:16px;padding:12px 18px;font-weight:800;font-size:17px;background:#fff}
+.cat{flex-shrink:0;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:12px 20px;font-weight:800;font-size:16px;background:#fff}
 .cat i{font-style:normal;font-size:24px}
 .cat.on{border-color:var(--am);background:var(--ams);color:var(--amd)}
-.grade{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-content:start;grid-auto-rows:max-content;-webkit-overflow-scrolling:touch}
-.grade h3{grid-column:1/-1;margin:8px 4px 0;font-size:20px;color:var(--mut)}
+.grade{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;align-content:start;grid-auto-rows:max-content;-webkit-overflow-scrolling:touch}
+.grade h3{grid-column:1/-1;margin:8px 4px 0;font-size:18px;color:var(--mut)}
 .prod{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:border-color .15s}
 .prod.tem{border-color:var(--am)}
-.prod .img{height:120px;display:grid;place-items:center;font-size:64px;position:relative}
-.prod .gel{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.9);color:#0369a1;font-size:13px;font-weight:800;border-radius:999px;padding:4px 10px}
-.prod .qt{position:absolute;top:10px;right:10px;background:var(--ink);color:#fff;font-weight:900;font-size:18px;border-radius:999px;min-width:40px;height:40px;display:grid;place-items:center;padding:0 10px}
-.prod .inf{padding:12px 14px 6px;flex:1}
+.prod .img{height:160px;display:grid;place-items:center;font-size:72px;position:relative}
+.prod .gel{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.9);color:#0369a1;font-size:14px;font-weight:800;border-radius:999px;padding:4px 12px}
+.prod .qt{position:absolute;top:10px;right:10px;background:var(--ink);color:#fff;font-weight:900;font-size:18px;border-radius:999px;min-width:40px;height:40px;display:grid;place-items:center;padding:0 12px}
+.prod .inf{padding:12px 16px 8px;flex:1}
 .prod .inf b{display:block;font-size:18px;line-height:1.2}
-.prod .pr{font-size:24px;font-weight:900;margin-top:6px}
+.prod .pr{font-size:24px;font-weight:900;margin-top:8px}
 .prod .pr small{font-size:14px;color:var(--mut);font-weight:600}
 .prod .emb{font-size:14px;color:var(--amd);font-weight:700;margin-top:2px}
-.prod .bts{display:flex;gap:8px;padding:10px 12px 14px}
-.prod .bts button{flex:1;height:58px;border-radius:14px;font-weight:900;font-size:18px;background:#f5f5f4;border:2px solid var(--line)}
+.prod .bts{display:flex;gap:8px;padding:12px 12px 16px}
+.prod .bts button{flex:1;height:58px;border-radius:12px;font-weight:900;font-size:18px;background:#f5f5f4;border:2px solid var(--line)}
 .prod .bts button.f{background:var(--ams);border-color:#fde68a;color:var(--amd)}
 .prod .bts button:active{transform:scale(.95)}
 .prod.esg{opacity:.45}
 .prod.esg .bts{justify-content:center;font-weight:800;color:var(--red);padding:20px}
-.barra{display:flex;align-items:center;gap:16px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.06)}
+.barra{display:flex;align-items:center;gap:16px;padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.06)}
 .barra .tt{flex:1}
-.barra .tt b{font-size:30px;display:block;letter-spacing:-.01em}
+.barra .tt b{font-size:32px;display:block;letter-spacing:-.01em}
 .barra .tt span{color:var(--mut);font-size:16px}
-.grande{background:var(--am);color:var(--ink);font-weight:900;font-size:22px;border-radius:18px;padding:0 30px;height:72px;display:inline-flex;align-items:center;gap:10px}
+.grande{background:var(--am);color:var(--ink);font-weight:900;font-size:24px;border-radius:20px;padding:0 32px;height:72px;display:inline-flex;align-items:center;gap:12px}
 .grande:disabled{background:#e7e5e4;color:#a8a29e}
 .grande.esc{background:var(--ink);color:#fff}
 .grande.verde{background:var(--gr);color:#fff}
-.sec{background:#fff;border:2px solid var(--line);font-weight:800;font-size:19px;border-radius:18px;padding:0 24px;height:72px}
+.sec{background:#fff;border:2px solid var(--line);font-weight:800;font-size:18px;border-radius:20px;padding:0 24px;height:72px}
 
 /* ---------- carrinho ---------- */
 .miolo{flex:1;overflow-y:auto;padding:20px;max-width:900px;width:100%;margin:0 auto}
-.miolo h1{font-size:30px;margin:4px 0 18px}
-.ln{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
-.ln .ic{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;font-size:34px;flex-shrink:0}
+.miolo h1{font-size:32px;margin:4px 0 20px}
+.ln{display:flex;align-items:center;gap:16px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 16px;margin-bottom:12px}
+.ln .ic{width:60px;height:60px;border-radius:12px;display:grid;place-items:center;font-size:32px;flex-shrink:0}
 .ln .nm{flex:1;min-width:0}
-.ln .nm b{display:block;font-size:19px}
-.ln .nm span{color:var(--mut);font-size:15px}
-.stp{display:flex;align-items:center;gap:6px}
-.stp button{width:58px;height:58px;border-radius:14px;background:#f5f5f4;border:2px solid var(--line);font-size:28px;font-weight:900}
+.ln .nm b{display:block;font-size:18px}
+.ln .nm span{color:var(--mut);font-size:16px}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:58px;height:58px;border-radius:12px;background:#f5f5f4;border:2px solid var(--line);font-size:32px;font-weight:900}
 .stp b{min-width:46px;text-align:center;font-size:24px}
-.ln .vl{min-width:110px;text-align:right;font-weight:900;font-size:20px}
-.vazio{text-align:center;color:var(--mut);padding:60px 20px;font-size:20px}
+.ln .vl{min-width:110px;text-align:right;font-weight:900;font-size:18px}
+.vazio{text-align:center;color:var(--mut);padding:60px 20px;font-size:18px}
 
 /* ---------- pagamento ---------- */
-.formas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0 24px}
-.forma{background:#fff;border:3px solid var(--line);border-radius:22px;padding:26px 10px;text-align:center;font-weight:900;font-size:22px}
-.forma i{display:block;font-style:normal;font-size:52px;margin-bottom:10px}
+.formas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0 24px}
+.forma{background:#fff;border:3px solid var(--line);border-radius:20px;padding:28px 12px;text-align:center;font-weight:900;font-size:24px}
+.forma i{display:block;font-style:normal;font-size:48px;margin-bottom:12px}
 .forma span{display:block;font-weight:600;font-size:14px;color:var(--mut);margin-top:4px}
 .forma:active{border-color:var(--am)}
-.resumo{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px}
-.resumo .r{display:flex;justify-content:space-between;padding:5px 0;font-size:17px}
-.resumo .r.t{border-top:2px dashed var(--line);margin-top:8px;padding-top:12px;font-size:26px;font-weight:900}
-.aguarda{text-align:center;padding:10px 0}
-.aguarda .valor{font-size:48px;font-weight:900;margin:6px 0 16px}
-.qr{width:260px;height:260px;margin:0 auto;background:#fff;border-radius:18px;padding:14px;border:2px solid var(--line)}
+.resumo{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 20px}
+.resumo .r{display:flex;justify-content:space-between;padding:4px 0;font-size:16px}
+.resumo .r.t{border-top:2px dashed var(--line);margin-top:8px;padding-top:12px;font-size:24px;font-weight:900}
+.aguarda{text-align:center;padding:12px 0}
+.aguarda .valor{font-size:48px;font-weight:900;margin:8px 0 16px}
+.qr{width:260px;height:260px;margin:0 auto;background:#fff;border-radius:20px;padding:16px;border:2px solid var(--line)}
 .qr canvas{width:100%;height:100%;image-rendering:pixelated}
-.maq{font-size:110px;animation:boia 2s ease-in-out infinite;margin:10px 0}
-.spinner{width:70px;height:70px;border:7px solid var(--line);border-top-color:var(--am);border-radius:50%;animation:gira 1s linear infinite;margin:30px auto}
+.maq{font-size:72px;animation:boia 2s ease-in-out infinite;margin:12px 0}
+.spinner{width:70px;height:70px;border:7px solid var(--line);border-top-color:var(--am);border-radius:50%;animation:gira 1s linear infinite;margin:32px auto}
 @keyframes gira{to{transform:rotate(360deg)}}
-.aviso-demo{background:#fff7ed;border:2px dashed #fdba74;color:#9a3412;border-radius:16px;padding:14px;margin:22px auto 0;max-width:520px;font-size:15px}
+.aviso-demo{background:#fff7ed;border:2px dashed #fdba74;color:#9a3412;border-radius:12px;padding:16px;margin:24px auto 0;max-width:520px;font-size:16px}
 
 /* ---------- comprovante ---------- */
 #comprovante{background:#e7e2da}
 #comprovante .miolo{display:flex;flex-direction:column;align-items:center}
-.ok{display:flex;align-items:center;gap:12px;color:var(--gr);font-weight:900;font-size:28px;margin:6px 0 16px}
-.ok i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--gr);color:#fff;display:grid;place-items:center;font-size:30px}
-.cupom{background:#fff;width:100%;max-width:440px;padding:24px 24px 30px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.12);position:relative;-webkit-mask:radial-gradient(circle 8px at 50% 100%,#0000 98%,#000) 0 0/20px 100% repeat-x;padding-bottom:36px}
+.ok{display:flex;align-items:center;gap:12px;color:var(--gr);font-weight:900;font-size:32px;margin:8px 0 16px}
+.ok i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--gr);color:#fff;display:grid;place-items:center;font-size:32px}
+.cupom{background:#fff;width:100%;max-width:440px;padding:24px 24px 32px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:16px;box-shadow:0 12px 30px rgba(0,0,0,.12);position:relative;-webkit-mask:radial-gradient(circle 8px at 50% 100%,#0000 98%,#000) 0 0/20px 100% repeat-x;padding-bottom:36px}
 .cupom .c{text-align:center}
 .cupom hr{border:0;border-top:2px dashed #a8a29e;margin:12px 0}
-.cupom .cod{font-size:54px;font-weight:900;letter-spacing:.18em;margin:6px 0 2px;font-family:system-ui,sans-serif}
+.cupom .cod{font-size:48px;font-weight:900;letter-spacing:.18em;margin:8px 0 2px;font-family:system-ui,sans-serif}
 .cupom .it{display:flex;gap:8px;padding:3px 0}
 .cupom .it .q{min-width:44px;font-weight:800}
 .cupom .it .n{flex:1}
-.cupom .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:900;margin-top:4px}
-.cupom .mini{font-size:12px;color:#57534e}
-.mostre{background:var(--ink);color:#fff;border-radius:16px;padding:14px 20px;margin:18px 0 0;text-align:center;font-weight:700;font-size:18px;max-width:440px;width:100%}
+.cupom .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-top:4px}
+.cupom .mini{font-size:14px;color:#57534e}
+.mostre{background:var(--ink);color:#fff;border-radius:12px;padding:16px 20px;margin:20px 0 0;text-align:center;font-weight:700;font-size:18px;max-width:440px;width:100%}
 .mostre b{color:#fcd34d}
 
 /* ---------- modais ---------- */
 .modal{position:fixed;inset:0;background:rgba(28,25,23,.6);z-index:40;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
-.caixa{background:#fff;border-radius:24px;padding:28px;max-width:480px;width:100%;text-align:center}
-.caixa h2{margin:0 0 8px;font-size:28px}
-.caixa p{color:var(--mut);margin:0 0 22px}
+.caixa{background:#fff;border-radius:20px;padding:28px;max-width:480px;width:100%;text-align:center}
+.caixa h2{margin:0 0 8px;font-size:32px}
+.caixa p{color:var(--mut);margin:0 0 24px}
 .caixa .bts{display:flex;gap:12px}
 .caixa .bts>*{flex:1;justify-content:center}
-#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:14px 22px;border-radius:14px;font-weight:700;z-index:60;transition:.2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:16px 24px;border-radius:12px;font-weight:700;z-index:60;transition:.2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
-.voa{position:fixed;z-index:70;font-size:40px;pointer-events:none;transition:all .55s cubic-bezier(.5,-0.3,.7,1)}
+.voa{position:fixed;z-index:70;font-size:48px;pointer-events:none;transition:all .55s cubic-bezier(.5,-0.3,.7,1)}
 
 input{-webkit-user-select:text;user-select:text}
-.buscar{display:flex;gap:10px;padding:14px 16px 0;background:#fff;flex-shrink:0}
-.buscar input{flex:1;min-width:0;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 18px;font:inherit;background:var(--bg)}
-.buscar button{width:96px;border:2px solid var(--line);border-radius:14px;font-weight:700}
-.caixa input{width:100%;height:60px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font:inherit;margin:0 0 18px}
-.maior{background:#fef2f2;border:2px solid #fecaca;color:#991b1b;border-radius:14px;padding:14px;margin:0 0 18px;font-weight:700;font-size:17px}
-.leva{display:flex;gap:16px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin-top:14px;max-width:440px;width:100%}
+.buscar{display:flex;gap:12px;padding:16px 16px 0;background:#fff;flex-shrink:0}
+.buscar input{flex:1;min-width:0;height:56px;border:2px solid var(--line);border-radius:12px;padding:0 20px;font:inherit;background:var(--bg)}
+.buscar button{width:96px;border:2px solid var(--line);border-radius:12px;font-weight:700}
+.caixa input{width:100%;height:60px;border:2px solid var(--line);border-radius:12px;padding:0 16px;font:inherit;margin:0 0 20px}
+.maior{background:#fef2f2;border:2px solid #fecaca;color:#991b1b;border-radius:12px;padding:16px;margin:0 0 20px;font-weight:700;font-size:16px}
+.leva{display:flex;gap:16px;align-items:center;background:#fff;border-radius:12px;padding:16px;margin-top:16px;max-width:440px;width:100%}
 .leva svg{width:130px;height:130px;flex-shrink:0}
 .leva b{display:block;font-size:18px;margin-bottom:4px}
 @media (max-width:620px){
-  .grade{grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-  .prod .img{height:90px;font-size:48px}
+  .grade{grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+  .prod .img{height:128px;font-size:48px}
   .prod .bts{flex-direction:column}
   .prod .bts button{height:50px}
   .formas{grid-template-columns:1fr}
   .forma{padding:16px;display:flex;align-items:center;gap:16px;text-align:left}
-  .forma i{margin:0;font-size:40px}
-  #descanso h1{font-size:34px}
+  .forma i{margin:0;font-size:48px}
+  #descanso h1{font-size:32px}
   .ln{flex-wrap:wrap}
   .ln .vl{min-width:0}
 }
@@ -161,6 +161,21 @@ input{-webkit-user-select:text;user-select:text}
   .cupom .cod{font-size:30pt}
   @page{size:80mm auto;margin:2mm}
 }
+.prod .img{background:#f5f1ea;overflow:hidden}
+.prod .arte{height:136px;width:auto}
+.prod .bts button{white-space:nowrap;padding:0 4px}
+.prod .bts button.f{flex:1.5}
+@media (max-width:860px){.prod .bts button{font-size:16px}}
+.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prod .gel,.prod .qt{z-index:1}
+.ln .ic{position:relative;overflow:hidden;background:#f5f1ea}
+.ln .ic .arte{height:56px;width:auto}
+.voa .arte{height:72px;width:auto}
+.ic-l{vertical-align:-.15em;flex-shrink:0}
+.cat i,.forma i{color:var(--amd);line-height:1}
+button:focus-visible,input:focus-visible{outline:4px solid var(--am);outline-offset:2px}
+@media (max-width:620px){.prod .arte{height:108px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -168,17 +183,17 @@ input{-webkit-user-select:text;user-select:text}
 
 <!-- DESCANSO -->
 <section class="tela on" id="descanso">
-  <div class="logo">🍺</div>
+  <div class="logo" data-ic="garrafa"></div>
   <h1 id="nomeLoja">Beer House</h1>
   <p id="endLoja">Distribuidora de bebidas</p>
   <button class="toque" id="btnComecar">Toque para comprar</button>
   <div class="promo" id="promo"></div>
-  <div class="rodape">Autoatendimento · pague aqui e retire no balcão</div>
+  <div class="rodape">Pague aqui e retire no balcão</div>
 </section>
 
 <!-- CATÁLOGO -->
 <section class="tela" id="catalogo">
-  <div class="topo"><div class="lg" id="cantoAdmin">🍺</div><h2><span id="nomeLoja2">Beer House</span><small>Escolha seus produtos</small></h2><button class="sair" data-cancelar>✕ Cancelar</button></div>
+  <div class="topo"><div class="lg" id="cantoAdmin" data-ic="garrafa"></div><h2><span id="nomeLoja2">Beer House</span><small>Escolha seus produtos</small></h2><button class="sair" data-cancelar>✕ Cancelar</button></div>
   <div class="buscar"><input id="busca" type="text" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off" maxlength="40"><button id="limpaBusca" hidden>Limpar</button></div>
   <div class="cats" id="cats"></div>
   <div class="grade" id="grade"></div>
@@ -190,7 +205,7 @@ input{-webkit-user-select:text;user-select:text}
 
 <!-- CARRINHO -->
 <section class="tela" id="carrinho">
-  <div class="topo"><div class="lg">🛒</div><h2>Seu pedido<small>Confira antes de pagar</small></h2><button class="sair" data-cancelar>✕ Cancelar</button></div>
+  <div class="topo"><div class="lg" data-ic="carrinho"></div><h2>Seu pedido<small>Confira antes de pagar</small></h2><button class="sair" data-cancelar>✕ Cancelar</button></div>
   <div class="miolo" id="linhas"></div>
   <div class="barra">
     <button class="sec" id="btnMais">‹ Adicionar mais</button>
@@ -201,7 +216,7 @@ input{-webkit-user-select:text;user-select:text}
 
 <!-- PAGAMENTO -->
 <section class="tela" id="pagamento">
-  <div class="topo"><div class="lg">💳</div><h2>Pagamento<small>Escolha como quer pagar</small></h2><button class="sair" id="btnVoltarPag">‹ Voltar</button></div>
+  <div class="topo"><div class="lg" data-ic="cartao"></div><h2>Pagamento<small>Escolha como quer pagar</small></h2><button class="sair" id="btnVoltarPag">‹ Voltar</button></div>
   <div class="miolo" id="pagMiolo"></div>
 </section>
 
@@ -210,8 +225,8 @@ input{-webkit-user-select:text;user-select:text}
   <div class="miolo" id="compMiolo"></div>
   <div class="barra">
     <div class="tt"><span id="volta">Voltando ao início em 60s</span></div>
-    <button class="sec" id="btnImprimir">🖨 Imprimir</button>
-    <button class="grande esc" id="btnConcluir">Concluir ✓</button>
+    <button class="sec" id="btnImprimir" data-ic="impressora"> Imprimir</button>
+    <button class="grande esc" id="btnConcluir">Concluir</button>
   </div>
 </section>
 
@@ -223,13 +238,14 @@ input{-webkit-user-select:text;user-select:text}
 <div class="modal" id="mCancelar"><div class="caixa"><h2>Cancelar pedido?</h2><p>Os itens do carrinho serão removidos.</p><div class="bts"><button class="sec" id="btnNaoCanc">Não</button><button class="grande esc" id="btnSimCanc">Sim, cancelar</button></div></div></div>
 <div class="modal" id="mAdmin"><div class="caixa"><h2>Opções do totem</h2><p id="admInfo"></p>
   <div style="display:flex;flex-direction:column;gap:10px">
-    <button class="sec" id="admTela">⛶ Tela cheia</button>
-    <button class="sec" id="admRecarregar">↻ Recarregar produtos</button>
-    <button class="sec" id="admEstoque">📦 Abrir controle de estoque</button>
+    <button class="sec" id="admTela">Tela cheia</button>
+    <button class="sec" id="admRecarregar">Recarregar produtos</button>
+    <button class="sec" id="admEstoque">Abrir controle de estoque</button>
     <button class="grande esc" id="admFechar" style="justify-content:center">Fechar</button>
   </div></div></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="../config.js"></script>
+<script src="../arte.js"></script>
 <script src="qrcode.js"></script>
 
 <script>
@@ -246,22 +262,6 @@ const R = v => (+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
-/* ---------- aparência por categoria (sem fotos ainda) ---------- */
-function visual(cat){
-  const c = norm(cat);
-  if(c.includes('long')) return ['🍾','linear-gradient(135deg,#bbf7d0,#15803d)'];
-  if(c.includes('600') || c.includes('litr') || c.includes('garraf')) return ['🍻','linear-gradient(135deg,#fde68a,#b45309)'];
-  if(c.includes('cerv') || c.includes('chope')) return ['🍺','linear-gradient(135deg,#fef3c7,#d97706)'];
-  if(c.includes('destil')) return ['🥃','linear-gradient(135deg,#fed7aa,#9a3412)'];
-  if(c.includes('vinho')) return ['🍷','linear-gradient(135deg,#fecdd3,#9f1239)'];
-  if(c.includes('refri')) return ['🥤','linear-gradient(135deg,#fecaca,#dc2626)'];
-  if(c.includes('agua')) return ['💧','linear-gradient(135deg,#e0f2fe,#0284c7)'];
-  if(c.includes('energ')) return ['⚡','linear-gradient(135deg,#d9f99d,#4d7c0f)'];
-  if(c.includes('gelo')) return ['🧊','linear-gradient(135deg,#f0f9ff,#7dd3fc)'];
-  if(c.includes('carv')) return ['🔥','linear-gradient(135deg,#e7e5e4,#44403c)'];
-  if(c.includes('petis')) return ['🥜','linear-gradient(135deg,#fef9c3,#a16207)'];
-  return ['🛒','linear-gradient(135deg,#f5f5f4,#a8a29e)'];
-}
 const alcoolPorCat = cat => /cerv|chop|destil|vinho|long neck|600|litrao/.test(norm(cat));
 // preço do fardo/caixa (se cadastrado) vale para cada embalagem fechada
 function valor(p, q){ const n = p.por_emb > 1 && p.preco_emb > 0 ? Math.floor(q/p.por_emb) : 0; return Math.round((n*(p.preco_emb||0) + (q - n*(p.por_emb||1))*p.preco)*100)/100; }
@@ -285,7 +285,7 @@ const Local = {
   async cardapio(){
     const s = this.garante();
     info.loja = (s.config && s.config.loja) || 'Beer House';
-    return s.produtos.filter(p => p.preco > 0).map(p => ({id:p.id, nome:p.nome, cat:p.cat, emb:p.emb, por_emb:p.porEmb||1, preco:p.preco, preco_emb:p.precoEmb||0, estoque:p.estoque, gelada:!!p.gelada, alcool:typeof p.alcool === 'boolean' ? p.alcool : alcoolPorCat(p.cat),
+    return s.produtos.filter(p => p.preco > 0).map(p => ({id:p.id, nome:p.nome, cat:p.cat, emb:p.emb, por_emb:p.porEmb||1, preco:p.preco, preco_emb:p.precoEmb||0, estoque:p.estoque, gelada:!!p.gelada, foto:p.foto||'', alcool:typeof p.alcool === 'boolean' ? p.alcool : alcoolPorCat(p.cat),
       vendidos:(s.movs||[]).reduce((a,m) => a + (m.pid === p.id && m.tipo === 'saida' ? -m.q : 0), 0)}));
   },
   pedidos(){ try{ return JSON.parse(localStorage.getItem(KEY_PED)) || []; }catch(e){ return []; } },
@@ -396,7 +396,7 @@ function embTexto(p, q){   // "1 fardo + 1 un" (vazio se não chega a uma embala
 function qtTexto(p, q){ const e = embTexto(p, q); return q+' un'+(e ? ' = '+e : ''); }
 
 /* ---------- descanso ---------- */
-const PROMOS = ['Escolha, pague aqui e retire no balcão','Tem gelo e carvão também','Bebida alcoólica só para maiores de 18 anos'];
+const PROMOS = ['Tem gelo e carvão também','Bebida alcoólica só para maiores de 18 anos'];
 let iPromo = 0;
 setInterval(() => { if(tela !== 'descanso') return; const el = $('#promo'); el.style.opacity = 0; setTimeout(() => { el.textContent = PROMOS[iPromo++ % PROMOS.length]; el.style.opacity = 1; }, 500); }, 4000);
 $('#promo').textContent = PROMOS[0];
@@ -419,14 +419,14 @@ async function carregar(){
 function categorias(){ return [...new Set(produtos.map(p => p.cat))]; }
 function desenhaCats(){
   const cs = categorias();
-  $('#cats').innerHTML = `<button class="cat ${!catAtual?'on':''}" data-c=""><i>⭐</i>Todos</button>` +
-    cs.map(c => `<button class="cat ${catAtual===c?'on':''}" data-c="${esc(c)}"><i>${visual(c)[0]}</i>${esc(c)}</button>`).join('');
+  $('#cats').innerHTML = `<button class="cat ${!catAtual?'on':''}" data-c=""><i>${Arte.ic('estrela')}</i>Todos</button>` +
+    cs.map(c => `<button class="cat ${catAtual===c?'on':''}" data-c="${esc(c)}"><i>${Arte.icCat(c)}</i>${esc(c)}</button>`).join('');
   $('#cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { catAtual = b.dataset.c; limpaBusca(); desenhaCats(); desenhaGrade(); $('#grade').scrollTop = 0; });
 }
 function cardProd(p){
-  const [ic, bg] = visual(p.cat), q = carrinho[p.id] || 0, esg = p.estoque <= 0;
+  const q = carrinho[p.id] || 0, esg = p.estoque <= 0;
   return `<div class="prod ${q?'tem':''} ${esg?'esg':''}" data-id="${p.id}">
-    <div class="img" style="background:${bg}">${ic}${p.gelada && !esg ? '<span class="gel">❄ gelada</span>' : ''}${q ? `<span class="qt">${q}</span>` : ''}</div>
+    <div class="img">${Arte.imagem(p)}${p.gelada && !esg ? '<span class="gel">'+Arte.ic('floco')+' gelada</span>' : ''}${q ? `<span class="qt">${q}</span>` : ''}</div>
     <div class="inf"><b>${esc(p.nome)}</b>
       <div class="pr">${R(p.preco)} <small>/un</small></div>
       ${p.por_emb > 1 ? `<div class="emb">${p.emb} c/ ${p.por_emb}: ${R(valor(p,p.por_emb))}${valor(p,p.por_emb) < p.preco*p.por_emb - .004 ? '<br>economize '+R(p.preco*p.por_emb - valor(p,p.por_emb)) : ''}</div>` : '<div class="emb">&nbsp;</div>'}
@@ -445,7 +445,7 @@ function desenhaGrade(){
   if(!termo && !catAtual && tops.length >= 3) html = '<h3>Mais vendidos</h3>' + tops.map(cardProd).join('');
   if(termo) html = produtos.filter(p => termo.split(/\s+/).every(w => norm(p.nome+' '+p.cat).includes(w))).map(cardProd).join('');
   else if(catAtual) html = produtos.filter(p => p.cat === catAtual).map(cardProd).join('');
-  else for(const c of categorias()) html += `<h3>${visual(c)[0]} ${esc(c)}</h3>` + produtos.filter(p => p.cat === c).map(cardProd).join('');
+  else for(const c of categorias()) html += `<h3>${esc(c)}</h3>` + produtos.filter(p => p.cat === c).map(cardProd).join('');
   $('#grade').innerHTML = html || '<div class="vazio" style="grid-column:1/-1">'+(termo ? 'Não achamos esse produto.' : 'Nenhum produto disponível.')+'</div>';
   $('#grade').querySelectorAll('[data-q]').forEach(b => b.onclick = ev => {
     const card = b.closest('.prod'); adiciona(card.dataset.id, +b.dataset.q, b);
@@ -465,12 +465,12 @@ function adiciona(id, q, origem){
   const atual = carrinho[id] || 0;
   if(atual + q > p.estoque){ toast(p.estoque - atual > 0 ? 'Só temos mais '+(p.estoque-atual)+' un de '+p.nome : 'Você já pegou todo o estoque de '+p.nome); return; }
   carrinho[id] = atual + q;
-  if(origem) voa(origem, visual(p.cat)[0]);
+  if(origem) voa(origem, Arte.desenho(p));
   atualizaCard(id); desenhaBarra();
 }
 function voa(el, ic){
   const a = el.getBoundingClientRect(), b = $('#btnCarrinho').getBoundingClientRect();
-  const v = document.createElement('div'); v.className = 'voa'; v.textContent = ic;
+  const v = document.createElement('div'); v.className = 'voa'; v.innerHTML = ic;
   v.style.left = (a.left + a.width/2 - 20)+'px'; v.style.top = (a.top - 10)+'px';
   document.body.appendChild(v);
   requestAnimationFrame(() => { v.style.left = (b.left + b.width/2 - 20)+'px'; v.style.top = (b.top)+'px'; v.style.transform = 'scale(.4)'; v.style.opacity = .3; });
@@ -490,8 +490,8 @@ function desenhaCarrinho(){
   const ids = Object.keys(carrinho).filter(id => carrinho[id] > 0);
   if(!ids.length){ mostra('catalogo'); desenhaGrade(); desenhaBarra(); return; }
   $('#linhas').innerHTML = '<h1>Confira seu pedido</h1>' + ids.map(id => {
-    const p = produtos.find(x => x.id === id), q = carrinho[id], [ic, bg] = visual(p.cat);
-    return `<div class="ln"><div class="ic" style="background:${bg}">${ic}</div>
+    const p = produtos.find(x => x.id === id), q = carrinho[id];
+    return `<div class="ln"><div class="ic">${Arte.imagem(p)}</div>
       <div class="nm"><b>${esc(p.nome)}</b><span>${qtTexto(p,q)} · ${R(p.preco)}/un</span></div>
       <div class="stp"><button data-id="${id}" data-d="-1">−</button><b>${q}</b><button data-id="${id}" data-d="1">+</button></div>
       <div class="vl">${R(valor(p,q))}</div></div>`;
@@ -535,9 +535,9 @@ function resumoHTML(){
 function telaFormas(){
   $('#pagMiolo').innerHTML = `<h1>Como você quer pagar?</h1>
     <div class="formas">
-      <button class="forma" data-f="pix"><i>⚡</i>Pix<span>QR Code na tela</span></button>
-      <button class="forma" data-f="debito"><i>💳</i>Débito<span>na maquininha</span></button>
-      <button class="forma" data-f="credito"><i>💳</i>Crédito<span>na maquininha</span></button>
+      <button class="forma" data-f="pix"><i>${Arte.ic('qr')}</i>Pix<span>QR Code na tela</span></button>
+      <button class="forma" data-f="debito"><i>${Arte.ic('cartao')}</i>Débito<span>na maquininha</span></button>
+      <button class="forma" data-f="credito"><i>${Arte.ic('cartao')}</i>Crédito<span>na maquininha</span></button>
     </div>${resumoHTML()}`;
   $('#pagMiolo').querySelectorAll('[data-f]').forEach(b => b.onclick = () => aguardar(b.dataset.f));
 }
@@ -550,11 +550,11 @@ function aguardar(forma){
     <h1>${pix ? 'Pague com Pix' : 'Use a maquininha'}</h1>
     <div style="color:var(--mut);font-size:18px">${pix ? 'Abra o app do seu banco e leia o QR Code' : (forma === 'debito' ? 'Débito' : 'Crédito')+': insira ou aproxime o cartão'}</div>
     <div class="valor">${R(pedido.total)}</div>
-    ${pix ? '<div class="qr"><canvas id="qrc" width="33" height="33"></canvas></div>' : '<div class="maq">💳</div>'}
+    ${pix ? '<div class="qr"><canvas id="qrc" width="33" height="33"></canvas></div>' : '<div class="maq">'+Arte.ic('cartao')+'</div>'}
     <div class="spinner" style="width:40px;height:40px;border-width:5px;margin:22px auto 6px"></div>
     <div style="color:var(--mut)">Aguardando pagamento…</div>
     ${demo ? `<div class="aviso-demo"><b>Demonstração:</b> nenhum valor é cobrado. ${pix ? 'O QR Code acima é ilustrativo.' : 'Não há maquininha ligada.'}<br><br>
-      <button class="grande verde" id="btnSimula" style="height:60px;font-size:19px">✓ Simular pagamento aprovado</button></div>` : ''}
+      <button class="grande verde" id="btnSimula" style="height:60px;font-size:18px">Simular pagamento aprovado</button></div>` : ''}
   </div>`;
   if(pix) desenhaQR($('#qrc'));
   if($('#btnSimula')) $('#btnSimula').onclick = () => confirmar(forma);
@@ -596,7 +596,7 @@ function comprovante(){
   const porId = Object.fromEntries(produtos.map(p => [p.id, p]));
   const n = pedido.itens.reduce((a,l) => a + l.q, 0);
   $('#compMiolo').innerHTML = `
-    <div class="ok"><i>✓</i>Pagamento aprovado!</div>
+    <div class="ok"><i>${Arte.ic('certo')}</i>Pagamento aprovado</div>
     <div class="cupom" id="cupom">
       <div class="c"><b style="font-size:18px">${esc(info.loja || 'Beer House')}</b><br>
         <span class="mini">${esc(info.endereco || 'Distribuidora de bebidas')}${info.cnpj ? '<br>CNPJ '+esc(info.cnpj) : ''}</span></div>
@@ -612,7 +612,7 @@ function comprovante(){
       <div class="it"><span class="n">Forma de pagamento</span><span>${FORMAS[pedido.forma] || pedido.forma}</span></div>
       <hr>
       <div class="c mini">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR')} · Pedido ${esc(pedido.id.slice(-8).toUpperCase())}<br>
-      Comprovante de pedido — não é documento fiscal<br><b>DEMONSTRAÇÃO · sem cobrança</b></div>
+      Comprovante de pedido. Não é documento fiscal.<br><b>DEMONSTRAÇÃO · sem cobrança</b></div>
     </div>
     <div class="mostre">Mostre este comprovante no <b>balcão</b> para retirar seus produtos.<br>Código <b>${esc(pedido.codigo)}</b>${pedido.alcool ? '<br>Leve um documento com foto (18+).' : ''}</div>${modo === 'nuvem' ? `<div class="leva">${qrRecibo()}<div><b>Leve no celular</b>Aponte a câmera para guardar o comprovante.</div></div>` : ''}`;
   mostra('comprovante');

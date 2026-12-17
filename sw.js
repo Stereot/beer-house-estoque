@@ -1,6 +1,6 @@
 // rede primeiro (pega sempre a versão nova); sem internet, usa o que está guardado
-const C = 'bh-estoque-v6';
-const ARQS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './config.js', './totem/', './totem/index.html', './totem/totem.webmanifest', './totem/qrcode.js', './totem/comprovante.html'];
+const C = 'bh-estoque-v7';
+const ARQS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './config.js', './arte.js', './totem/', './totem/index.html', './totem/totem.webmanifest', './totem/qrcode.js', './totem/comprovante.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(ARQS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
