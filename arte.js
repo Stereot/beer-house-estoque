@@ -67,7 +67,7 @@ const ICONE = {gelo:'floco',carvao:'chama',vinho:'taca',destilado:'copo',pacote:
 const icCat = cat => ic(/refri/.test(semAcento(cat)) ? 'pet' : ICONE[tipo({cat, nome:''})]);
 
 /* cor da embalagem: pelo nome; se não conhece, uma cor fixa sorteada pelo próprio nome */
-const CORES = [[/skol|antarctica|corona|original|spaten pils/,'#d99a1c'],[/brahma|budweiser|bud\b|itaipava|coca|smirnoff|campari/,'#b4232a'],[/heineken|spaten|stella|guarana|sprite|becks|tanqueray/,'#1f7a3d'],
+const CORES = [[/guarana/,"#1f7a3d"],[/skol|antarctica|corona|original|spaten pils/,'#d99a1c'],[/brahma|budweiser|bud\b|itaipava|coca|smirnoff|campari/,'#b4232a'],[/heineken|spaten|stella|guarana|sprite|becks|tanqueray/,'#1f7a3d'],
   [/amstel|bohemia|fanta|schin/,'#c2570c'],[/red bull|pepsi|absolut|eisenbahn/,'#1e4e8c'],[/monster|zero|jack|black/,'#2b2b2b'],[/agua|crystal|mineral/,'#2b86c5'],[/51|ypioca|cachaca|velho/,'#8a5a1f']];
 const SORTE = ['#b45309','#1f7a3d','#1e4e8c','#b4232a','#6d3b8f','#0f766e','#8a5a1f'];
 function cor(nome){
