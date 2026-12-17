@@ -142,6 +142,25 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:
 .grandao{font-size:48px;line-height:1;color:var(--amber-d)}
 .menu button i{color:var(--amber-d)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+/* repaginação: neutro, cor só para estado e ação principal */
+body{font-feature-settings:"tnum" 1}
+h2{font-size:24px;letter-spacing:-.02em}
+h3{text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;color:var(--muted);margin:24px 0 8px}
+.stat.alerta,.stat.aviso,.stat.bom{background:var(--card);border-color:var(--line)}
+.stat span:first-child{font-size:14px;font-weight:600;color:var(--muted)}
+.stat b{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat.alerta b{color:var(--red)}.stat.aviso b{color:var(--amber-d)}.stat.bom b{color:var(--green)}
+.tag{background:none!important;padding:0;font-weight:700;letter-spacing:0;text-transform:none}
+.tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px}
+.chip.on{background:var(--amber-s);color:var(--amber-d);border-color:var(--amber)}
+.fab{box-shadow:0 2px 8px rgba(28,25,23,.18);border-radius:12px}
+.add button.p{background:#fff;border-color:var(--amber);color:var(--amber-d)}
+.item{border-radius:12px}
+.lista{gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lista>.item{border:0;border-radius:0;border-top:1px solid var(--line)}
+.lista>.item:first-child{border-top:0}
+#topo .logo{border-radius:8px;font-size:14px}
+.bar{background:var(--ink)}
 </style>
 </head>
 <body>
@@ -444,7 +463,7 @@ function vPainel(){
 function itemHTML(p){
   const st = status(p), e = qtEmb(p);
   return `<div class="item" data-pid="${p.id}"><div class="mini">${Arte.imagem(p)}</div>
-    <div class="nm"><b>${esc(p.nome)}</b><span>${esc(p.cat)} · mín. ${N(p.minimo)}${st!=='ok' ? ' · <span class="tag '+st+'">'+(st==='falta'?'EM FALTA':'ACABANDO')+'</span>' : ''}</span></div>
+    <div class="nm"><b>${esc(p.nome)}</b><span>${esc(p.cat)} · mín. ${N(p.minimo)}${st!=='ok' ? ' · <span class="tag '+st+'">'+(st==='falta'?'em falta':'acabando')+'</span>' : ''}</span></div>
     <div class="qt ${st}"><b>${N(p.estoque)}</b><span>${e || 'unid.'}</span></div></div>`;
 }
 function movHTML(m){
@@ -700,7 +719,7 @@ function vPedido(){
   const tot = () => l.reduce((s,p) => s + (pedQ[p.id]||0) * p.porEmb * p.custo, 0);
   view.innerHTML = `<h2>Pedido pro fornecedor</h2>
     <p style="color:var(--muted);margin:-6px 2px 12px;font-size:14px">Tudo que está acabando ou zerado. A quantidade sugerida chega ao dobro do mínimo. Ajuste e mande pelo WhatsApp.</p>
-    ${l.length ? `<div class="lista">${l.map(p => `<div class="item"><div class="nm"><b>${esc(p.nome)}</b><span>tem ${N(p.estoque)} · mín. ${N(p.minimo)} · <span class="tag ${status(p)}">${status(p)==='falta'?'EM FALTA':'ACABANDO'}</span></span></div>
+    ${l.length ? `<div class="lista">${l.map(p => `<div class="item"><div class="nm"><b>${esc(p.nome)}</b><span>tem ${N(p.estoque)} · mín. ${N(p.minimo)} · <span class="tag ${status(p)}">${status(p)==='falta'?'em falta':'acabando'}</span></span></div>
       <div style="text-align:center"><div class="stp"><button data-p="${p.id}" data-d="-1">−</button><input data-p="${p.id}" inputmode="numeric" value="${pedQ[p.id]}"><button data-p="${p.id}" data-d="1">+</button></div><span style="font-size:12px;color:var(--muted)">${p.porEmb>1 ? p.emb+'s' : 'unid.'}</span></div></div>`).join('')}</div>
       <div class="card stat" style="margin:12px 0"><span>Custo estimado do pedido</span><b id="ptot">${R(tot())}</b></div>
       <button class="btn full" style="background:#16a34a" id="zap">Enviar no WhatsApp</button>
