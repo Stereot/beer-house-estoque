@@ -272,6 +272,9 @@ const diaKey = t => { const d = new Date(t); return d.getFullYear()+'-'+String(d
 const hoje = () => diaKey(Date.now());
 const dataBR = t => new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
 const horaBR = t => new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+// preço do fardo/caixa (se cadastrado) vale para cada embalagem fechada
+function valorVenda(p, q){ const n = p.porEmb > 1 && p.precoEmb > 0 ? Math.floor(q/p.porEmb) : 0; return Math.round((n*(p.precoEmb||0) + (q - n*(p.porEmb||1))*p.preco)*100)/100; }
+function ehAlcool(p){ return typeof p.alcool === 'boolean' ? p.alcool : /cerv|chop|destil|vinho|long neck|600|litrao/.test(norm(p.cat)); }
 function status(p){ return p.estoque <= 0 ? 'falta' : (p.estoque < p.minimo ? 'baixo' : 'ok'); }
 function qtEmb(p, q){
   q = q ?? p.estoque;
@@ -292,10 +295,10 @@ function ordena(l){ return l.slice().sort((a,b) => a.nome.localeCompare(b.nome,'
 function registra(pid, tipo, delta, lote, obs, validade){
   const p = prod(pid); if(!p || !delta) return;
   p.estoque += delta;
-  const m = {id:uid(), t:Date.now(), pid, nome:p.nome, tipo, q:delta, v:p.preco, c:p.custo, lote, obs:obs||''};
+  const m = {id:uid(), t:Date.now(), pid, nome:p.nome, tipo, q:delta, v:tipo === 'saida' && delta < 0 ? valorVenda(p, -delta)/-delta : p.preco, c:p.custo, lote, obs:obs||''};
   if(validade) m.validade = validade;
   S.movs.push(m);
-  envia({op:'mov', id:m.id, t:m.t, pid, tipo, q:delta, lote:lote||'', obs:m.obs, validade:validade||''});
+  envia({op:'mov', id:m.id, t:m.t, v:m.v, pid, tipo, q:delta, lote:lote||'', obs:m.obs, validade:validade||''});
 }
 function desfazLote(lote){
   const ms = S.movs.filter(m => m.lote === lote);
@@ -537,6 +540,9 @@ function formProduto(p, codInicial){
       <div class="f"><label>Custo (por unidade)</label><input id="pcu" inputmode="decimal" value="${v(p.custo)}" placeholder="0,00"><small id="pcuE"></small></div>
       <div class="f"><label>Preço de venda (un.)</label><input id="ppr" inputmode="decimal" value="${v(p.preco)}" placeholder="0,00"></div>
     </div>
+    <div class="f"><label>Preço do fardo/caixa fechado (opcional)</label><input id="ppe" inputmode="decimal" value="${p.precoEmb ? v(p.precoEmb) : ''}" placeholder="vazio = unidades × preço"><small id="ppeE"></small></div>
+    <div class="f"><label style="display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px"><input type="checkbox" id="pge" ${p.gelada?'checked':''} style="width:22px;min-height:22px"> Vendida gelada (mostra o selo no totem)</label>
+      <label style="display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px"><input type="checkbox" id="pal" ${ehAlcool(p)?'checked':''} style="width:22px;min-height:22px"> Bebida alcoólica (só maiores de 18)</label></div>
     <div class="f2">
       <div class="f"><label>Estoque mínimo (un.)</label><input id="pm" inputmode="numeric" value="${p.minimo}" placeholder="ex.: 24"><small>avisa quando ficar abaixo</small></div>
       ${novo ? `<div class="f"><label>Tem agora (un.)</label><input id="ps" inputmode="numeric" value="${p.estoque}" placeholder="0"></div>` : '<div></div>'}
@@ -548,6 +554,9 @@ function formProduto(p, codInicial){
     () => { if(novo) $('#pn').focus(); });
   const custoEmb = () => { const q = int($('#pq').value), c = num($('#pcu').value); $('#pcuE').textContent = q > 1 && c ? R(c*q)+({caixa:' a ',fardo:' o ',engradado:' o ',pack:' o '}[$('#pe').value]||' o ')+$('#pe').value : ''; };
   ['#pq','#pcu','#pe'].forEach(s => $(s).addEventListener('input', custoEmb)); custoEmb();
+  const dicaEmb = () => { const q = int($('#pq').value), cheio = q*num($('#ppr').value), e = num($('#ppe').value); $('#ppeE').textContent = q > 1 && cheio ? (e ? (e < cheio ? 'cliente economiza '+R(cheio-e) : 'não é mais barato que '+q+' unidades ('+R(cheio)+')') : q+' unidades saem por '+R(cheio)) : ''; };
+  ['#pq','#ppr','#ppe'].forEach(s => $(s).addEventListener('input', dicaEmb)); dicaEmb();
+  $('#pc').addEventListener('change', () => { $('#pal').checked = ehAlcool({cat:$('#pc').value}); });
   $('#pe').onchange = () => { if($('#pe').value === 'unidade') $('#pq').value = 1; custoEmb(); };
   if($('#pbs')) $('#pbs').onclick = () => scan(c => { $('#pb').value = c; });
   $('#ok').onclick = () => {
@@ -556,7 +565,7 @@ function formProduto(p, codInicial){
     const cod = $('#pb').value.trim();
     if(cod && S.produtos.some(x => x.cod === cod && x !== p)){ toast('Esse código já está em outro produto'); return; }
     const dados = {nome, cat:$('#pc').value, emb:$('#pe').value, porEmb:Math.max(1,int($('#pq').value)||1),
-      custo:num($('#pcu').value), preco:num($('#ppr').value), minimo:Math.max(0,int($('#pm').value)), cod};
+      custo:num($('#pcu').value), preco:num($('#ppr').value), precoEmb:num($('#ppe').value), gelada:$('#pge').checked, alcool:$('#pal').checked, minimo:Math.max(0,int($('#pm').value)), cod};
     if(novo){
       const np = Object.assign({id:uid(), estoque:0, criado:Date.now()}, dados);
       S.produtos.push(np);
@@ -622,13 +631,13 @@ function desenhaCart(){
   const box = $('#cart'); if(!box) return;
   if(!carrinho.length){ box.innerHTML = ''; view.classList.remove('comcarrinho'); return; }
   view.classList.add('comcarrinho');
-  const preco = p => modo === 'saida' ? p.preco : p.custo;
+  const vl = (p,q) => modo === 'saida' ? valorVenda(p,q) : q*p.custo;
   let total = 0, itens = 0;
   const linhas = carrinho.map((l,i) => {
     const p = prod(l.pid); if(!p) return '';
-    total += l.q * preco(p); itens += l.q;
+    total += vl(p,l.q); itens += l.q;
     const falta = modo !== 'entrada' && l.q > p.estoque;
-    return `<div class="ln"><div class="nm"><b>${esc(p.nome)}</b><span class="${falta?'w':''}">${falta ? 'sistema diz que só tem '+N(p.estoque) : (qtEmb(p,l.q) || R(l.q*preco(p)))}</span></div>
+    return `<div class="ln"><div class="nm"><b>${esc(p.nome)}</b><span class="${falta?'w':''}">${falta ? 'sistema diz que só tem '+N(p.estoque) : (qtEmb(p,l.q) || R(vl(p,l.q)))}</span></div>
       ${modo === 'entrada' ? `<label class="val" title="Validade (opcional)"><span>validade</span><input type="date" data-v="${i}" value="${l.val||''}"></label>` : ''}
       <div class="stp"><button data-i="${i}" data-d="-1">−</button><input data-i="${i}" inputmode="numeric" value="${l.q}"><button data-i="${i}" data-d="1">+</button></div></div>`;
   }).join('');
@@ -803,7 +812,7 @@ $('#fileImp').onchange = async e => {
     const d = JSON.parse(await f.text());
     if(!Array.isArray(d.produtos) || !Array.isArray(d.movs)) throw 0;
     if(!confirm('Restaurar este backup?\n'+d.produtos.length+' produtos, '+d.movs.length+' lançamentos.\nOs dados atuais deste aparelho serão substituídos.')) return;
-    S = Object.assign(blank(), d); S.ultimoBackup = Date.now(); envia({op:'substituir', produtos:S.produtos, movs:S.movs, config:S.config}); save(); go('#painel'); toast('Backup restaurado');
+    S = Object.assign(blank(), d); S.ultimoBackup = Date.now(); envia({op:'substituir', produtos:S.produtos, movs:S.movs, lotes:S.lotes||[], config:S.config}); save(); go('#painel'); toast('Backup restaurado');
   }catch(err){ toast('Esse arquivo não é um backup válido'); }
 };
 
@@ -855,7 +864,9 @@ function pedHTML(p){
   return `<div class="card" style="${p.status==='pago'?'border-color:#fde68a':''}">
     <div class="row"><b style="font-size:26px;letter-spacing:.15em">${esc(p.codigo)}</b>
       <span style="flex:1;color:var(--muted);font-size:13px">senha ${p.senha} · ${horaBR(p.pago_em||p.criado)} · ${FORMAS_PG[p.forma]||''}</span><b>${R(p.total)}</b></div>
+    ${p.cliente ? `<div style="font-weight:700;margin-top:4px">${esc(p.cliente)}</div>` : ''}
     <div style="font-size:15px;margin:8px 0 10px">${p.itens.map(l => `<b>${l.q}×</b> ${esc(l.nome)}${(() => { const x = prod(l.pid); const e = x && qtEmb(x, l.q); return e ? ' <span style="color:var(--muted)">('+e+')</span>' : ''; })()}`).join('<br>')}</div>
+    ${p.status==='pago' && p.alcool ? '<div class="tag perda" style="display:block;padding:8px;font-size:13px;margin-bottom:8px">Tem bebida alcoólica: confira o documento (18+)</div>' : ''}
     ${p.status==='pago' ? `<button class="btn amber full" data-ent="${p.id}">Entregar ao cliente</button>` : `<span class="tag entrada">ENTREGUE ${p.entregue_em ? horaBR(p.entregue_em) : ''}</span>`}</div>`;
 }
 function vRetiradas(){
@@ -863,7 +874,7 @@ function vRetiradas(){
   const pend = peds.filter(p => p.status === 'pago');
   const ent = peds.filter(p => p.status === 'entregue' && diaKey(p.entregue_em||p.criado) === hoje());
   view.innerHTML = `<h2>Retiradas do totem</h2>
-    <div class="busca"><input id="cod" placeholder="Código do comprovante" maxlength="4" autocomplete="off" style="text-transform:uppercase;font-size:20px;letter-spacing:.2em;font-weight:800;text-align:center"><button id="bc" style="width:auto;padding:0 18px;font-weight:800;font-size:15px">Conferir</button></div>
+    <div class="busca"><input id="cod" placeholder="Código" maxlength="4" autocomplete="off" style="min-width:0;text-transform:uppercase;font-size:18px;letter-spacing:.06em;font-weight:800;text-align:center"><button id="bc" style="width:auto;flex-shrink:0;padding:0 18px;font-weight:800;font-size:15px">Conferir</button></div>
     <h3>Pagos, esperando retirada (${pend.length})</h3>
     <div class="lista">${pend.map(pedHTML).join('') || '<div class="vazio">Nenhum pedido esperando.</div>'}</div>
     ${ent.length ? `<h3>Entregues hoje (${ent.length})</h3><div class="lista">${ent.map(pedHTML).join('')}</div>` : ''}
@@ -882,7 +893,7 @@ function vRetiradas(){
 }
 function entregar(id){
   const p = (S.pedidos||[]).find(x => x.id === id); if(!p) return;
-  if(!confirm('Entregar o pedido ' + p.codigo + ' (' + p.itens.reduce((a,l) => a + l.q, 0) + ' itens)?')) return;
+  if(!confirm((p.alcool ? 'Conferiu o documento? Só maiores de 18.\n\n' : '') + 'Entregar o pedido ' + p.codigo + ' (' + p.itens.reduce((a,l) => a + l.q, 0) + ' itens)?')) return;
   p.status = 'entregue'; p.entregue_em = Date.now();
   envia({op:'entregar', id}); save(); render(); toast('Pedido ' + p.codigo + ' entregue');
 }

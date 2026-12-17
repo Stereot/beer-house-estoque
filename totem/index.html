@@ -132,6 +132,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .voa{position:fixed;z-index:70;font-size:40px;pointer-events:none;transition:all .55s cubic-bezier(.5,-0.3,.7,1)}
 
+input{-webkit-user-select:text;user-select:text}
+.buscar{display:flex;gap:10px;padding:14px 16px 0;background:#fff;flex-shrink:0}
+.buscar input{flex:1;min-width:0;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 18px;font:inherit;background:var(--bg)}
+.buscar button{width:96px;border:2px solid var(--line);border-radius:14px;font-weight:700}
+.caixa input{width:100%;height:60px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font:inherit;margin:0 0 18px}
+.maior{background:#fef2f2;border:2px solid #fecaca;color:#991b1b;border-radius:14px;padding:14px;margin:0 0 18px;font-weight:700;font-size:17px}
+.leva{display:flex;gap:16px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin-top:14px;max-width:440px;width:100%}
+.leva svg{width:130px;height:130px;flex-shrink:0}
+.leva b{display:block;font-size:18px;margin-bottom:4px}
 @media (max-width:620px){
   .grade{grid-template-columns:1fr 1fr;gap:10px;padding:10px}
   .prod .img{height:90px;font-size:48px}
@@ -170,6 +179,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 <!-- CATÁLOGO -->
 <section class="tela" id="catalogo">
   <div class="topo"><div class="lg" id="cantoAdmin">🍺</div><h2><span id="nomeLoja2">Beer House</span><small>Escolha seus produtos</small></h2><button class="sair" data-cancelar>✕ Cancelar</button></div>
+  <div class="buscar"><input id="busca" type="text" placeholder="Buscar produto" aria-label="Buscar produto" autocomplete="off" maxlength="40"><button id="limpaBusca" hidden>Limpar</button></div>
   <div class="cats" id="cats"></div>
   <div class="grade" id="grade"></div>
   <div class="barra">
@@ -205,6 +215,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
   </div>
 </section>
 
+<div class="modal" id="mDados"><div class="caixa"><h2>Quem vai retirar?</h2><p>Opcional. Ajuda o balcão a chamar você.</p>
+  <input id="nomeCli" type="text" placeholder="Seu nome" aria-label="Seu nome" maxlength="30" autocomplete="off">
+  <div class="maior" id="avisoMaior">Seu pedido tem bebida alcoólica. A venda é proibida para menores de 18 anos. Leve um documento com foto ao balcão.</div>
+  <div class="bts"><button class="sec" id="dadosVoltar">Voltar</button><button class="grande" id="dadosOk">Continuar</button></div></div></div>
 <div class="modal" id="mInativo"><div class="caixa"><h2>Ainda está aí?</h2><p>Seu pedido será cancelado em <b id="contInativo">15</b> segundos.</p><div class="bts"><button class="grande" id="btnSim">Sim, continuar</button></div></div></div>
 <div class="modal" id="mCancelar"><div class="caixa"><h2>Cancelar pedido?</h2><p>Os itens do carrinho serão removidos.</p><div class="bts"><button class="sec" id="btnNaoCanc">Não</button><button class="grande esc" id="btnSimCanc">Sim, cancelar</button></div></div></div>
 <div class="modal" id="mAdmin"><div class="caixa"><h2>Opções do totem</h2><p id="admInfo"></p>
@@ -216,6 +230,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
   </div></div></div>
 <div id="toast"></div>
 <script src="../config.js"></script>
+<script src="qrcode.js"></script>
 
 <script>
 'use strict';
@@ -247,7 +262,9 @@ function visual(cat){
   if(c.includes('petis')) return ['🥜','linear-gradient(135deg,#fef9c3,#a16207)'];
   return ['🛒','linear-gradient(135deg,#f5f5f4,#a8a29e)'];
 }
-const geladaPorCat = cat => /cerv|long|chope|600|litr|garraf|refri|agua|energ/.test(norm(cat));
+const alcoolPorCat = cat => /cerv|chop|destil|vinho|long neck|600|litrao/.test(norm(cat));
+// preço do fardo/caixa (se cadastrado) vale para cada embalagem fechada
+function valor(p, q){ const n = p.por_emb > 1 && p.preco_emb > 0 ? Math.floor(q/p.por_emb) : 0; return Math.round((n*(p.preco_emb||0) + (q - n*(p.por_emb||1))*p.preco)*100)/100; }
 
 /* =====================================================================
    FONTE DE DADOS
@@ -268,10 +285,11 @@ const Local = {
   async cardapio(){
     const s = this.garante();
     info.loja = (s.config && s.config.loja) || 'Beer House';
-    return s.produtos.filter(p => p.preco > 0).map(p => ({id:p.id, nome:p.nome, cat:p.cat, emb:p.emb, por_emb:p.porEmb||1, preco:p.preco, estoque:p.estoque, gelada:geladaPorCat(p.cat)}));
+    return s.produtos.filter(p => p.preco > 0).map(p => ({id:p.id, nome:p.nome, cat:p.cat, emb:p.emb, por_emb:p.porEmb||1, preco:p.preco, preco_emb:p.precoEmb||0, estoque:p.estoque, gelada:!!p.gelada, alcool:typeof p.alcool === 'boolean' ? p.alcool : alcoolPorCat(p.cat),
+      vendidos:(s.movs||[]).reduce((a,m) => a + (m.pid === p.id && m.tipo === 'saida' ? -m.q : 0), 0)}));
   },
   pedidos(){ try{ return JSON.parse(localStorage.getItem(KEY_PED)) || []; }catch(e){ return []; } },
-  async criar(itens){
+  async criar(itens, extra){
     const s = this.garante();
     for(const it of itens){
       const p = s.produtos.find(x => x.id === it.pid);
@@ -283,9 +301,9 @@ const Local = {
     const doDia = peds.filter(x => new Date(x.criado).toDateString() === hoje);
     const senha = doDia.reduce((m,x) => Math.max(m, x.senha), 0) + 1;
     let codigo; do { codigo = geraCodigo(); } while(doDia.some(x => x.codigo === codigo));
-    const lin = itens.map(it => { const p = s.produtos.find(x => x.id === it.pid); return {pid:p.id, nome:p.nome, q:it.q, preco:p.preco, custo:p.custo||0}; });
-    const ped = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), senha, codigo, status:'aguardando', origem:'totem',
-      itens:lin, total:Math.round(lin.reduce((a,l) => a + l.q*l.preco, 0)*100)/100, criado:Date.now()};
+    const lin = itens.map(it => { const p = s.produtos.find(x => x.id === it.pid); return {pid:p.id, nome:p.nome, q:it.q, preco:p.preco, custo:p.custo||0, total:valor({preco:p.preco, preco_emb:p.precoEmb, por_emb:p.porEmb}, it.q)}; });
+    const ped = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), senha, codigo, cliente:extra.cliente, status:'aguardando', origem:'totem',
+      itens:lin, total:Math.round(lin.reduce((a,l) => a + l.total, 0)*100)/100, criado:Date.now()};
     peds.push(ped); localStorage.setItem(KEY_PED, JSON.stringify(peds.slice(-300)));
     return ped;
   },
@@ -297,7 +315,7 @@ const Local = {
       for(const l of ped.itens){   // baixa no estoque do app (mesmo formato de lançamento)
         const p = s.produtos.find(x => x.id === l.pid); if(!p) continue;
         p.estoque -= l.q;
-        s.movs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7), t:Date.now(), pid:p.id, nome:p.nome, tipo:'saida', q:-l.q, v:l.preco, c:p.custo||0, lote:ped.id, obs:'totem · senha '+ped.senha+' · '+ped.codigo});
+        s.movs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7), t:Date.now(), pid:p.id, nome:p.nome, tipo:'saida', q:-l.q, v:l.total/l.q, c:p.custo||0, lote:ped.id, obs:'totem · senha '+ped.senha+' · '+ped.codigo});
       }
       this.gravar(s);
       ped.status = 'pago'; ped.forma = forma; ped.pago_em = Date.now();
@@ -344,9 +362,9 @@ const Nuvem = {
     const r = await fetch(API + '/cardapio', {headers:{'X-Chave':chaveTotem}, cache:'no-store'});
     if(!r.ok) throw {msg: r.status === 401 ? 'Totem sem autorização: abra pelo link enviado' : 'Sem conexão'};
     const d = await r.json(); info.loja = d.loja;
-    return d.produtos.map(p => Object.assign(p, {gelada:geladaPorCat(p.cat)}));
+    return d.produtos;
   },
-  async criar(itens){ return (await this.op({op:'pedido', itens})).pedido; },
+  async criar(itens, extra){ return (await this.op({op:'pedido', itens, cliente:extra.cliente, maior18:extra.maior18})).pedido; },
   async pagar(id, forma){ return (await this.op({op:'pagar', id, forma})).pedido; },
   async cancelar(id){ try{ await this.op({op:'cancelar', id}); }catch(e){} }
 };
@@ -369,7 +387,7 @@ let tela = 'descanso';
 function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
 
 const qtdCarrinho = () => Object.values(carrinho).reduce((a,b) => a+b, 0);
-const totalCarrinho = () => Object.entries(carrinho).reduce((a,[id,q]) => { const p = produtos.find(x => x.id === id); return a + (p ? p.preco*q : 0); }, 0);
+const totalCarrinho = () => Object.entries(carrinho).reduce((a,[id,q]) => { const p = produtos.find(x => x.id === id); return a + (p ? valor(p,q) : 0); }, 0);
 function embTexto(p, q){   // "1 fardo + 1 un" (vazio se não chega a uma embalagem)
   if(!(p.por_emb > 1 && q >= p.por_emb)) return '';
   const e = Math.floor(q/p.por_emb), r = q % p.por_emb;
@@ -378,7 +396,7 @@ function embTexto(p, q){   // "1 fardo + 1 un" (vazio se não chega a uma embala
 function qtTexto(p, q){ const e = embTexto(p, q); return q+' un'+(e ? ' = '+e : ''); }
 
 /* ---------- descanso ---------- */
-const PROMOS = ['❄ Cerveja trincando de gelada','🍺 Leve o fardo fechado e economize na viagem','🧊 Não esqueça o gelo e o carvão','⚡ Pague com Pix ou cartão aqui mesmo'];
+const PROMOS = ['Escolha, pague aqui e retire no balcão','Tem gelo e carvão também','Bebida alcoólica só para maiores de 18 anos'];
 let iPromo = 0;
 setInterval(() => { if(tela !== 'descanso') return; const el = $('#promo'); el.style.opacity = 0; setTimeout(() => { el.textContent = PROMOS[iPromo++ % PROMOS.length]; el.style.opacity = 1; }, 500); }, 4000);
 $('#promo').textContent = PROMOS[0];
@@ -386,7 +404,7 @@ $('#promo').textContent = PROMOS[0];
 $('#btnComecar').onclick = async () => {
   entrarTelaCheia();
   await carregar();
-  carrinho = {}; pedido = null; catAtual = '';
+  carrinho = {}; pedido = null; catAtual = ''; limpaBusca();
   desenhaCats(); desenhaGrade(); desenhaBarra();
   mostra('catalogo');
 };
@@ -403,7 +421,7 @@ function desenhaCats(){
   const cs = categorias();
   $('#cats').innerHTML = `<button class="cat ${!catAtual?'on':''}" data-c=""><i>⭐</i>Todos</button>` +
     cs.map(c => `<button class="cat ${catAtual===c?'on':''}" data-c="${esc(c)}"><i>${visual(c)[0]}</i>${esc(c)}</button>`).join('');
-  $('#cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { catAtual = b.dataset.c; desenhaCats(); desenhaGrade(); $('#grade').scrollTop = 0; });
+  $('#cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { catAtual = b.dataset.c; limpaBusca(); desenhaCats(); desenhaGrade(); $('#grade').scrollTop = 0; });
 }
 function cardProd(p){
   const [ic, bg] = visual(p.cat), q = carrinho[p.id] || 0, esg = p.estoque <= 0;
@@ -411,26 +429,36 @@ function cardProd(p){
     <div class="img" style="background:${bg}">${ic}${p.gelada && !esg ? '<span class="gel">❄ gelada</span>' : ''}${q ? `<span class="qt">${q}</span>` : ''}</div>
     <div class="inf"><b>${esc(p.nome)}</b>
       <div class="pr">${R(p.preco)} <small>/un</small></div>
-      ${p.por_emb > 1 ? `<div class="emb">${p.emb} c/ ${p.por_emb}: ${R(p.preco*p.por_emb)}</div>` : '<div class="emb">&nbsp;</div>'}
+      ${p.por_emb > 1 ? `<div class="emb">${p.emb} c/ ${p.por_emb}: ${R(valor(p,p.por_emb))}${valor(p,p.por_emb) < p.preco*p.por_emb - .004 ? '<br>economize '+R(p.preco*p.por_emb - valor(p,p.por_emb)) : ''}</div>` : '<div class="emb">&nbsp;</div>'}
     </div>
     ${esg ? '<div class="bts">Esgotado</div>' : `<div class="bts"><button data-q="1">+1 un</button>${p.por_emb > 1 && p.estoque >= p.por_emb ? `<button class="f" data-q="${p.por_emb}">+ ${p.emb}</button>` : ''}</div>`}
   </div>`;
 }
+let termo = '';
+function limpaBusca(){ termo = ''; $('#busca').value = ''; $('#limpaBusca').hidden = true; }
+$('#busca').oninput = e => { termo = norm(e.target.value).trim(); $('#limpaBusca').hidden = !e.target.value; if(termo && catAtual){ catAtual = ''; desenhaCats(); } desenhaGrade(); $('#grade').scrollTop = 0; };
+$('#busca').onkeydown = e => { if(e.key === 'Enter') e.target.blur(); };
+$('#limpaBusca').onclick = () => { limpaBusca(); desenhaGrade(); };
 function desenhaGrade(){
   let html = '';
-  if(catAtual) html = produtos.filter(p => p.cat === catAtual).map(cardProd).join('');
+  const tops = produtos.filter(p => p.vendidos > 0 && p.estoque > 0).sort((a,b) => b.vendidos - a.vendidos).slice(0,6);
+  if(!termo && !catAtual && tops.length >= 3) html = '<h3>Mais vendidos</h3>' + tops.map(cardProd).join('');
+  if(termo) html = produtos.filter(p => termo.split(/\s+/).every(w => norm(p.nome+' '+p.cat).includes(w))).map(cardProd).join('');
+  else if(catAtual) html = produtos.filter(p => p.cat === catAtual).map(cardProd).join('');
   else for(const c of categorias()) html += `<h3>${visual(c)[0]} ${esc(c)}</h3>` + produtos.filter(p => p.cat === c).map(cardProd).join('');
-  $('#grade').innerHTML = html || '<div class="vazio">Nenhum produto disponível.</div>';
+  $('#grade').innerHTML = html || '<div class="vazio" style="grid-column:1/-1">'+(termo ? 'Não achamos esse produto.' : 'Nenhum produto disponível.')+'</div>';
   $('#grade').querySelectorAll('[data-q]').forEach(b => b.onclick = ev => {
     const card = b.closest('.prod'); adiciona(card.dataset.id, +b.dataset.q, b);
   });
 }
 function atualizaCard(id){
-  const p = produtos.find(x => x.id === id), el = $('#grade').querySelector(`.prod[data-id="${id}"]`);
-  if(!p || !el) return;
+  const p = produtos.find(x => x.id === id); if(!p) return;
+  // o mesmo produto pode aparecer em "Mais vendidos" e na categoria
+  $('#grade').querySelectorAll(`.prod[data-id="${id}"]`).forEach(el => {
   const novo = document.createElement('div'); novo.innerHTML = cardProd(p); const n = novo.firstElementChild;
   el.replaceWith(n);
   n.querySelectorAll('[data-q]').forEach(b => b.onclick = () => adiciona(id, +b.dataset.q, b));
+  });
 }
 function adiciona(id, q, origem){
   const p = produtos.find(x => x.id === id); if(!p) return;
@@ -466,7 +494,7 @@ function desenhaCarrinho(){
     return `<div class="ln"><div class="ic" style="background:${bg}">${ic}</div>
       <div class="nm"><b>${esc(p.nome)}</b><span>${qtTexto(p,q)} · ${R(p.preco)}/un</span></div>
       <div class="stp"><button data-id="${id}" data-d="-1">−</button><b>${q}</b><button data-id="${id}" data-d="1">+</button></div>
-      <div class="vl">${R(p.preco*q)}</div></div>`;
+      <div class="vl">${R(valor(p,q))}</div></div>`;
   }).join('');
   $('#linhas').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
     const id = b.dataset.id, d = +b.dataset.d, p = produtos.find(x => x.id === id);
@@ -479,21 +507,29 @@ function desenhaCarrinho(){
   $('#kItens').textContent = n+' '+(n>1?'itens':'item');
 }
 $('#btnMais').onclick = () => { desenhaGrade(); mostra('catalogo'); };
-$('#btnPagar').onclick = async () => {
-  const btn = $('#btnPagar'); btn.disabled = true;
+$('#btnPagar').onclick = () => {
+  const alc = Object.keys(carrinho).some(id => (produtos.find(p => p.id === id) || {}).alcool);
+  $('#avisoMaior').hidden = !alc;
+  $('#dadosOk').textContent = alc ? 'Tenho 18 anos ou mais' : 'Continuar';
+  $('#mDados').classList.add('on');
+};
+$('#dadosVoltar').onclick = () => $('#mDados').classList.remove('on');
+$('#dadosOk').onclick = async () => {
+  const btn = $('#dadosOk'); btn.disabled = true;
   try{
     if(pedido && pedido.status === 'aguardando') await Fonte.cancelar(pedido.id);
-    pedido = await Fonte.criar(Object.entries(carrinho).map(([pid,q]) => ({pid,q})));
+    pedido = await Fonte.criar(Object.entries(carrinho).map(([pid,q]) => ({pid,q})), {cliente:$('#nomeCli').value.trim(), maior18:!$('#avisoMaior').hidden});
     telaFormas(); mostra('pagamento');
   }catch(e){
     toast(e.msg || 'Não foi possível criar o pedido');
-    if(e.pid !== undefined){ await carregar(); if(e.disponivel) carrinho[e.pid] = e.disponivel; else delete carrinho[e.pid]; desenhaCarrinho(); desenhaBarra(); }
-  }finally{ btn.disabled = false; }
+    if(e.pid !== undefined) await ajustaFalta(e);
+  }finally{ btn.disabled = false; $('#mDados').classList.remove('on'); }
 };
+async function ajustaFalta(e){ await carregar(); if(e.disponivel) carrinho[e.pid] = e.disponivel; else delete carrinho[e.pid]; desenhaCarrinho(); desenhaBarra(); }
 
 /* ---------- pagamento ---------- */
 function resumoHTML(){
-  return `<div class="resumo">${pedido.itens.map(l => `<div class="r"><span>${l.q}× ${esc(l.nome)}</span><span>${R(l.q*l.preco)}</span></div>`).join('')}
+  return `<div class="resumo">${pedido.itens.map(l => `<div class="r"><span>${l.q}× ${esc(l.nome)}</span><span>${R(l.total ?? l.q*l.preco)}</span></div>`).join('')}
     <div class="r t"><span>Total</span><span>${R(pedido.total)}</span></div></div>`;
 }
 function telaFormas(){
@@ -530,7 +566,10 @@ async function confirmar(forma){
     pedido = Object.assign(pedido, await Fonte.pagar(pedido.id, forma));
     pedido.forma = pedido.forma || forma;
     comprovante();
-  }catch(e){ toast(e.msg || 'Pagamento não concluído'); telaFormas(); }
+  }catch(e){
+    toast(e.msg || 'Pagamento não concluído');
+    if(e.pid !== undefined){ await Fonte.cancelar(pedido.id); pedido = null; mostra('carrinho'); await ajustaFalta(e); } else telaFormas();
+  }
 }
 $('#btnVoltarPag').onclick = () => { desenhaCarrinho(); mostra('carrinho'); };
 
@@ -546,6 +585,10 @@ function desenhaQR(cv){
 }
 
 /* ---------- comprovante ---------- */
+function qrRecibo(){
+  const q = qrcode(0, 'M'); q.addData(new URL('comprovante.html?id=' + encodeURIComponent(pedido.id), location.href).href); q.make();
+  return q.createSvgTag({cellSize:4, margin:8, scalable:true});
+}
 const FORMAS = {pix:'Pix', debito:'Cartão de débito', credito:'Cartão de crédito', dinheiro:'Dinheiro'};
 let timerVolta = null;
 function comprovante(){
@@ -558,11 +601,11 @@ function comprovante(){
       <div class="c"><b style="font-size:18px">${esc(info.loja || 'Beer House')}</b><br>
         <span class="mini">${esc(info.endereco || 'Distribuidora de bebidas')}${info.cnpj ? '<br>CNPJ '+esc(info.cnpj) : ''}</span></div>
       <hr>
-      <div class="c">CÓDIGO DE RETIRADA<div class="cod">${esc(pedido.codigo)}</div>Senha nº ${String(pedido.senha).padStart(3,'0')}</div>
+      <div class="c">CÓDIGO DE RETIRADA<div class="cod">${esc(pedido.codigo)}</div>Senha nº ${String(pedido.senha).padStart(3,'0')}${pedido.cliente ? '<br>'+esc(pedido.cliente) : ''}</div>
       <hr>
       <div class="it" style="font-weight:800"><span class="q">QTD</span><span class="n">PRODUTO</span><span>VALOR</span></div>
       ${pedido.itens.map(l => { const p = porId[l.pid]; const emb = p && embTexto(p,l.q) ? ' ('+embTexto(p,l.q)+')' : '';
-        return `<div class="it"><span class="q">${l.q}×</span><span class="n">${esc(l.nome)}${emb}<br><span class="mini">${R(l.preco)} cada</span></span><span>${R(l.q*l.preco)}</span></div>`; }).join('')}
+        return `<div class="it"><span class="q">${l.q}×</span><span class="n">${esc(l.nome)}${emb}<br></span><span>${R(l.total ?? l.q*l.preco)}</span></div>`; }).join('')}
       <hr>
       <div class="it"><span class="n">${n} ${n>1?'itens':'item'}</span></div>
       <div class="tot"><span>TOTAL PAGO</span><span>${R(pedido.total)}</span></div>
@@ -571,16 +614,16 @@ function comprovante(){
       <div class="c mini">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR')} · Pedido ${esc(pedido.id.slice(-8).toUpperCase())}<br>
       Comprovante de pedido — não é documento fiscal<br><b>DEMONSTRAÇÃO · sem cobrança</b></div>
     </div>
-    <div class="mostre">Mostre este comprovante no <b>balcão</b> para retirar seus produtos.<br>Código <b>${esc(pedido.codigo)}</b></div>`;
+    <div class="mostre">Mostre este comprovante no <b>balcão</b> para retirar seus produtos.<br>Código <b>${esc(pedido.codigo)}</b>${pedido.alcool ? '<br>Leve um documento com foto (18+).' : ''}</div>${modo === 'nuvem' ? `<div class="leva">${qrRecibo()}<div><b>Leve no celular</b>Aponte a câmera para guardar o comprovante.</div></div>` : ''}`;
   mostra('comprovante');
-  let s = 60; clearInterval(timerVolta);
+  let s = 90; clearInterval(timerVolta);
   const tick = () => { $('#volta').textContent = 'Voltando ao início em '+s+'s'; if(s-- <= 0) concluir(); };
   tick(); timerVolta = setInterval(tick, 1000);
   if(modo === 'servidor') setTimeout(() => { try{ window.print(); }catch(e){} }, 400);   // no totem com impressora, imprime sozinho
 }
 $('#btnImprimir').onclick = () => window.print();
 $('#btnConcluir').onclick = () => concluir();
-function concluir(){ clearInterval(timerVolta); carrinho = {}; pedido = null; mostra('descanso'); }
+function concluir(){ clearInterval(timerVolta); $('#nomeCli').value = ''; limpaBusca(); carrinho = {}; pedido = null; mostra('descanso'); }
 
 /* ---------- cancelar / inatividade ---------- */
 document.querySelectorAll('[data-cancelar]').forEach(b => b.onclick = () => {
@@ -593,11 +636,11 @@ async function reinicia(){
   if(pedido && pedido.status === 'aguardando') await Fonte.cancelar(pedido.id);
   clearTimeout(timerPag); clearInterval(timerVolta); clearInterval(contInat);
   document.querySelectorAll('.modal').forEach(m => m.classList.remove('on'));
-  carrinho = {}; pedido = null; mostra('descanso');
+  carrinho = {}; pedido = null; $('#nomeCli').value = ''; limpaBusca(); mostra('descanso');
 }
 let ultimo = Date.now(), contInat = null;
 function mexeu(){ ultimo = Date.now(); }
-['pointerdown','keydown','touchstart'].forEach(e => document.addEventListener(e, mexeu, {passive:true}));
+['pointerdown','keydown','touchstart','input'].forEach(e => document.addEventListener(e, mexeu, {passive:true}));
 setInterval(() => {
   if(['descanso','comprovante'].includes(tela) || $('#mInativo').classList.contains('on')) return;
   if(Date.now() - ultimo > 75000){

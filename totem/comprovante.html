@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Comprovante</title><link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+body{margin:0;background:#f6f3ee;color:#1c1917;font:16px/1.5 system-ui,sans-serif;padding:24px 16px}
+main{max-width:420px;margin:0 auto;background:#fff;border:1px solid #e7e2da;border-radius:16px;padding:24px}
+h1{font-size:20px;margin:0}.m{color:#57534e;font-size:14px}.cod{font-size:56px;font-weight:800;letter-spacing:.14em;line-height:1.2}
+.l{display:flex;gap:12px;padding:6px 0;border-top:1px solid #e7e2da}.l span:nth-child(2){flex:1}.t{font-weight:800;font-size:20px}
+.s{border-radius:8px;padding:8px 12px;font-weight:700;background:#fef3c7;color:#92400e;margin:12px 0}.s.ok{background:#dcfce7;color:#166534}
+</style></head><body><main id="m" aria-live="polite">Carregando comprovante…</main>
+<script src="../config.js"></script>
+<script>
+const R = v => (+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if(txt !== undefined) e.textContent = txt; if(cls) e.className = cls; return e; };
+async function carrega(){
+  const m = document.getElementById('m');
+  try{
+    const r = await fetch(window.BH_API + '/recibo?id=' + encodeURIComponent(new URLSearchParams(location.search).get('id') || ''), {cache:'no-store'});
+    const p = await r.json(); if(!r.ok) throw p.erro;
+    m.replaceChildren(el('h1', p.loja), el('div','Código de retirada','m'), el('div', p.codigo, 'cod'), el('div','Senha ' + p.senha + ' · ' + new Date(p.pago_em).toLocaleString('pt-BR'),'m'),
+      el('div', p.status === 'entregue' ? 'Pedido entregue' : 'Pago. Mostre esta tela no balcão.', 's' + (p.status === 'entregue' ? ' ok' : '')));
+    if(p.alcool && p.status !== 'entregue') m.append(el('div','Leve um documento com foto: bebida alcoólica só para maiores de 18 anos.','m'));
+    for(const i of p.itens){ const l = el('div', undefined, 'l'); l.append(el('span', i.q + '×'), el('span', i.nome), el('span', R(i.total))); m.append(l); }
+    const t = el('div', undefined, 'l t'); t.append(el('span','Total'), el('span',''), el('span', R(p.total))); m.append(t);
+    m.append(el('div','Demonstração, sem cobrança. Não é documento fiscal.','m'));
+    if(p.status !== 'entregue') setTimeout(carrega, 20000);
+  }catch(e){ if(!m.querySelector('.cod')) m.textContent = typeof e === 'string' ? e : 'Sem conexão. Recarregue a página.'; else setTimeout(carrega, 20000); }
+}
+carrega();
+</script></body></html>
